@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from "std/http/server";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,19 +50,19 @@ serve(async (req: Request) => {
           ],
           max_completion_tokens: 2000,
         }),
-      }
+      },
     );
 
     const data = await openAiResponse.json();
-    const recommendations =
-      data.choices?.[0]?.message?.content ?? "No recommendations returned.";
+    const recommendations = data.choices?.[0]?.message?.content ??
+      "No recommendations returned.";
 
     return new Response(
       JSON.stringify({ success: true, recommendations }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 200,
-      }
+      },
     );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
@@ -71,7 +71,7 @@ serve(async (req: Request) => {
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 500,
-      }
+      },
     );
   }
 });
