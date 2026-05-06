@@ -1,24 +1,45 @@
 {
   "compilerOptions": {
-    "allowJs": true,
-    "noImplicitAny": false,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
+    "baseUrl": ".",
+
+    // =========================
+    // PATH ALIASES (ARCHITECTURE)
+    // =========================
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["src/*"],
+      "@app/*": ["src/app/*"],
+      "@features/*": ["src/features/*"],
+      "@entities/*": ["src/entities/*"],
+      "@shared/*": ["src/shared/*"]
     },
-    "skipLibCheck": true,
-    "strictNullChecks": false
+
+    // =========================
+    // LANGUAGE SUPPORT
+    // =========================
+    "allowJs": true,
+
+    // =========================
+    // STRICTNESS (TYPE SAFETY CORE)
+    // =========================
+    "strict": true,
+    "strictNullChecks": true,
+    "noImplicitAny": true,
+
+    // =========================
+    // TYPE SAFETY (TS RESPONSIBILITY)
+    // =========================
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    // =========================
+    // PERFORMANCE
+    // =========================
+    "skipLibCheck": true
   },
+
   "files": [],
   "references": [
-    {
-      "path": "./tsconfig.app.json"
-    },
-    {
-      "path": "./tsconfig.node.json"
-    }
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
   ]
 }
