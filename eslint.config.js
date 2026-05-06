@@ -1,46 +1,93 @@
 import js from '@eslint/js'
+import prettier from 'eslint-config-prettier'
+import pluginReact from 'eslint-plugin-react'
+import reactHooks from 'eslint-plugin-react-hooks'
+import { defineConfig } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
-import pluginReact from 'eslint-plugin-react'
-import { defineConfig } from 'eslint/config'
-import prettier from 'eslint-config-prettier'
 
 export default defineConfig([
-  ...,
-  prettier
-])
-  // =========================
-  // BASE JS RULES
-  // =========================
+  // =================================================
+  // BASE JAVASCRIPT (ALL FILES)
+  // =================================================
+  js.configs.recommended,
+
   {
-    files: ['**/*.{js,mjs,cjs,jsx}'],
-    plugins: { js },
-    extends: ['js/recommended'],
+    files: ['**/*.{js,mjs,cjs,jsx,ts,tsx}'],
     languageOptions: {
-      globals: globals.browser,
+      ecmaVersion: 'latest',
+      sourceType: 'module',
     },
   },
 
-  // =========================
-  // TYPESCRIPT RULES
-  // =========================
+  // =================================================
+  // NODE ENV (backend / scripts)
+  // =================================================
+  {
+    files: ['**/*.{js,mjs,cjs,ts}'],
+    ignores: ['**/*.{jsx,tsx}'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+
+  // =================================================
+  // TYPESCRIPT (CORE RULES)
+  // =================================================
   ...tseslint.configs.recommended,
 
-  // =========================
-  // REACT RULES (IMPORTANT FIX)
-  // =========================
+  {
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        ecmaVersion: 'latest',
+        sourceType: 'module',
+      },
+    },
+    rules: {
+      // good production defaults
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-explicit-any': 'warn',
+    },
+  },
+
+  // =================================================
+  // REACT (FRONTEND)
+  // =================================================
   {
     files: ['**/*.{jsx,tsx}'],
-    ...pluginReact.configs.flat.recommended,
+
+    plugins: {
+      react: pluginReact,
+      'react-hooks': reactHooks,
+    },
+
     settings: {
       react: {
         version: 'detect',
       },
     },
+
     languageOptions: {
       globals: {
         ...globals.browser,
       },
     },
+
+    rules: {
+      ...pluginReact.configs.flat.recommended.rules,
+      ...reactHooks.configs.recommended.rules,
+
+      // production-friendly React rules
+      'react/react-in-jsx-scope': 'off', // React 17+
+      'react/prop-types': 'off', // TS handles this
+    },
   },
+
+  // =================================================
+  // PRETTIER (MUST BE LAST)
+  // =================================================
+  prettier,
 ])
