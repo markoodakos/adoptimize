@@ -1,77 +1,73 @@
-import { serve } from "std/http/server";
+import { createClient } from "@supabase/supabase-js";
+import {
+  assertAnalyzeConfig,
+  authenticateAccessToken,
+  handleAnalyzeRequest,
+  OPENAI_TIMEOUT_MS,
+  requestRecommendations,
+  reserveAnalyzeAttempt,
+  type AnalyzeInput,
+} from "./analyze.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+function readEnv(name: string): string {
+  const value = Deno.env.get(name);
+  return typeof value === "string" ? value.trim() : "";
+}
 
-serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
-  try {
-    const { accountName, platform, spend, impressions, clicks, conversions } =
-      await req.json();
+const authOptions = {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+} as const;
 
-    const openAiResponse = await fetch(
-      "https://api.openai.com/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,
-          "Content-Type": "application/json",
+Deno.serve((req: Request) =>
+  handleAnalyzeRequest(req, {
+    ensureConfigured: () => {
+      assertAnalyzeConfig({
+        supabaseUrl: readEnv("SUPABASE_URL"),
+        anonKey: readEnv("SUPABASE_ANON_KEY"),
+        serviceRoleKey: readEnv("SUPABASE_SERVICE_ROLE_KEY"),
+        openAiApiKey: readEnv("OPENAI_API_KEY"),
+      });
+    },
+    authenticate: (token) =>
+      authenticateAccessToken(token, {
+        supabaseUrl: readEnv("SUPABASE_URL"),
+        anonKey: readEnv("SUPABASE_ANON_KEY"),
+        serviceRoleKey: readEnv("SUPABASE_SERVICE_ROLE_KEY"),
+        createAuthClient: (url, key) => {
+          const client = createClient(url, key, authOptions);
+          return {
+            auth: {
+              getUser: (jwt: string) => client.auth.getUser(jwt),
+            },
+          };
         },
-        body: JSON.stringify({
-          model: "gpt-5-mini",
-          messages: [
-            {
-              role: "system",
-              content: `You are an expert digital advertising strategist 
-              specializing in Facebook, Instagram, and YouTube ads. 
-              Analyze the provided ad account metrics and return 
-              3-5 concise, actionable recommendations to improve 
-              performance. Be specific, practical, and prioritize 
-              by impact. Format as a numbered list.`,
+      }),
+    reserveUsage: (userId) =>
+      reserveAnalyzeAttempt(userId, {
+        supabaseUrl: readEnv("SUPABASE_URL"),
+        serviceRoleKey: readEnv("SUPABASE_SERVICE_ROLE_KEY"),
+        createUsageClient: (url, key) => {
+          const client = createClient(url, key, authOptions);
+          return {
+            rpc: async (fn: string, args: { p_user_id: string }) => {
+              const { data, error } = await client.rpc(fn, args);
+              return {
+                data,
+                error: error ? { message: "rpc_failed" } : null,
+              };
             },
-            {
-              role: "user",
-              content: `Analyze this ad account:
-              Account: ${accountName}
-              Platform: ${platform}
-              Total Spend: $${spend}
-              Impressions: ${impressions}
-              Clicks: ${clicks}
-              Conversions: ${conversions}
-              CTR: ${((clicks / impressions) * 100).toFixed(2)}%
-              CPC: $${(spend / clicks).toFixed(2)}
-              Conversion Rate: ${((conversions / clicks) * 100).toFixed(2)}%`,
-            },
-          ],
-          max_completion_tokens: 2000,
-        }),
-      },
-    );
-
-    const data = await openAiResponse.json();
-    const recommendations = data.choices?.[0]?.message?.content ??
-      "No recommendations returned.";
-
-    return new Response(
-      JSON.stringify({ success: true, recommendations }),
-      {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 200,
-      },
-    );
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    return new Response(
-      JSON.stringify({ success: false, error: message }),
-      {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 500,
-      },
-    );
-  }
-});
+          };
+        },
+      }),
+    createRecommendations: (input: AnalyzeInput) =>
+      requestRecommendations(input, {
+        apiKey: readEnv("OPENAI_API_KEY"),
+        fetchImpl: fetch,
+        timeoutMs: OPENAI_TIMEOUT_MS,
+      }),
+  })
+);
