@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Facebook, Instagram, Youtube, Loader2, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,10 +50,48 @@ const statusPill = (status: Account["status"]) => {
   return <span className={`${base} ${color}`}>{status}</span>;
 };
 
-const AdAccountsTable = ({ onAnalyze, searchQuery, onConnectClick }: AdAccountsTableProps) => {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isAnalyzeSuccess(value: unknown): value is { success: true; recommendations: string } {
+  return isRecord(value) && value.success === true && typeof value.recommendations === "string" && value.recommendations.trim().length > 0;
+}
+
+async function readInvokeFailure(error: unknown): Promise<{ status: number; body: Record<string, unknown> | null }> {
+  if (!isRecord(error) || !(error.context instanceof Response)) {
+    return { status: 0, body: null };
+  }
+  try {
+    const parsed: unknown = await error.context.json();
+    return { status: error.context.status, body: isRecord(parsed) ? parsed : null };
+  } catch {
+    return { status: error.context.status, body: null };
+  }
+}
+
+function quotaMessage(body: Record<string, unknown> | null): string {
+  const retryAfter = body?.retry_after_seconds;
+  const retry = typeof retryAfter === "number" && Number.isInteger(retryAfter) && retryAfter > 0
+    ? retryAfter
+    : null;
+  if (body?.reason === "cooldown") {
+    return retry ? `Please wait ${retry} seconds before analyzing again.` : "Please wait a minute before analyzing again.";
+  }
+  if (body?.reason === "user_daily_limit") {
+    return "Daily analysis limit reached. Try again tomorrow.";
+  }
+  if (body?.reason === "global_daily_limit") {
+    return "Analysis is temporarily unavailable because today's limit was reached.";
+  }
+  return "Analysis limit reached. Try again later.";
+}
+
+const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) => {
   const [analyzingId, setAnalyzingId] = useState<number | null>(null);
   const [modal, setModal] = useState<{ accountName: string; content: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const analyzeInFlight = useRef(false);
 
   const { toast } = useToast();
 
@@ -75,47 +113,79 @@ const AdAccountsTable = ({ onAnalyze, searchQuery, onConnectClick }: AdAccountsT
 
 
   const handleAnalyze = async (account: { id: number; account: string; platform: string; spend: string }) => {
+    if (analyzeInFlight.current) return;
+    analyzeInFlight.current = true;
     setAnalyzingId(account.id);
-    const spendNumber = parseFloat(account.spend.replace(/\$/g, "").replace(/,/g, ""));
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const anonKey = (supabase as any).supabaseKey as string;
+      const spendNumber = Number(account.spend.replace(/[$,]/g, ""));
+      if (!Number.isFinite(spendNumber) || spendNumber < 0) {
+        toast({ title: "Analysis failed", description: "Please try again.", variant: "destructive" });
+        return;
+      }
 
-      const response = await fetch(
-        "https://pelhygeorscmqhtiruuz.supabase.co/functions/v1/analyze-ad-account",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${anonKey}`,
-            "apikey": anonKey
-          },
-          body: JSON.stringify({
-            accountName: account.account,
-            platform:    account.platform,
-            spend:       spendNumber,
-            impressions: 80000,
-            clicks:      1200,
-            conversions: 45
-          })
+      const { data: initialSession } = await supabase.auth.getSession();
+      const hadSession = Boolean(initialSession.session?.access_token);
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      const user = userData.user;
+
+      if (userError || !user || user.is_anonymous || !accessToken) {
+        toast({
+          title: hadSession && !user?.is_anonymous ? "Session expired" : "Sign in required",
+          description: hadSession && !user?.is_anonymous
+            ? "Sign in again to analyze an account."
+            : "Sign in to analyze an account.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke("analyze-ad-account", {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: {
+          accountName: account.account,
+          platform: account.platform,
+          spend: spendNumber,
+          impressions: 80000,
+          clicks: 1200,
+          conversions: 45,
+        },
+      });
+
+      if (error) {
+        const failure = await readInvokeFailure(error);
+        if (failure.status === 401) {
+          toast({
+            title: "Session expired",
+            description: "Sign in again to analyze an account.",
+            variant: "destructive",
+          });
+          return;
         }
-      );
+        if (failure.status === 429) {
+          toast({
+            title: "Analysis limit reached",
+            description: quotaMessage(failure.body),
+            variant: "destructive",
+          });
+          return;
+        }
+        toast({ title: "Analysis failed", description: "Please try again.", variant: "destructive" });
+        return;
+      }
 
-      const data = await response.json();
-
-      console.log("Edge function response:", data);
-      console.log("Response status:", response.status, response.ok);
-
-      if (!response.ok || !data.success) {
-        console.error("Analysis error:", data);
-        throw new Error(data.message ?? "Analysis failed");
+      if (!isAnalyzeSuccess(data)) {
+        toast({ title: "Analysis failed", description: "Please try again.", variant: "destructive" });
+        return;
       }
 
       setModal({ accountName: account.account, content: data.recommendations });
     } catch {
       toast({ title: "Analysis failed", description: "Please try again.", variant: "destructive" });
     } finally {
+      analyzeInFlight.current = false;
       setAnalyzingId(null);
     }
   };
@@ -175,7 +245,7 @@ const AdAccountsTable = ({ onAnalyze, searchQuery, onConnectClick }: AdAccountsT
                   <td className="px-4 py-3 text-sm min-w-[100px]">
                     <button
                       onClick={() => handleAnalyze(account)}
-                      disabled={analyzingId === account.id}
+                      disabled={analyzingId !== null}
                       className="border border-[hsl(var(--color-teal))] text-[hsl(var(--color-teal))] hover:bg-[hsl(var(--color-teal))] hover:text-[hsl(var(--color-lime))] rounded-lg px-3 py-1 text-xs font-medium transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 min-w-[90px] justify-center"
                     >
                       {analyzingId === account.id ? (
