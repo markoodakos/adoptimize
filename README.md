@@ -10,7 +10,7 @@
 
 ## 🚀 Live Demo
 
-🔗 [adoptimize-030ba79e.vercel.app](https:// https://adoptimize-030ba79e.vercel.app/)
+🔗 [adoptimize-030ba79e.vercel.app](https://adoptimize-030ba79e.vercel.app/)
 
 ---
 
@@ -35,22 +35,19 @@ recommendations for every ad account.
   ad account to receive instant GPT-powered 
   recommendations prioritized by impact
 - **Multi-Platform Dashboard** — Facebook, Instagram 
-  and YouTube ad accounts in one unified view
-- **Real-Time Analytics** — Impressions, CTR, 
-  conversions and spend tracking with interactive 
-  charts
-- **Campaign Management** — Full campaign overview 
-  with platform, budget, spend and status tracking
+  and YouTube ad accounts in one unified view (demo data)
+- **Analytics** — Impressions, CTR, conversions and
+  spend charts (demo data)
+- **Campaign Overview** — Full campaign overview 
+  with platform, budget, spend and status tracking (demo data)
 - **Secure Authentication** — Email/password and 
   Google OAuth via Supabase Auth
 - **Light/Dark Theme** — Fully functional theme 
   toggle across all pages
-- **Notifications System** — Real-time performance 
-  alerts with mark-as-read functionality
+- **Notifications Panel** — Alerts list with
+  mark-as-read functionality (demo data)
 - **Pricing Plans** — Three-tier pricing (Starter, 
-  Pro, Agency) with annual/monthly toggle
-- **Stripe Ready** — Pricing UI fully built and 
-  ready for Stripe subscription integration
+  Pro, Agency) with annual/monthly toggle (UI only, billing not connected yet)
 - **Responsive Design** — Optimized for desktop, 
   tablet and mobile
 
@@ -130,64 +127,44 @@ recommendations for every ad account.
 ## 📁 Project Structure
 ```
 adoptimize/
-├── public/
-│   └── images/          # App screenshots + assets
 ├── src/
-│   ├── components/
-│   │   ├── dashboard/   # Dashboard components
-│   │   └── landing/     # Landing page sections
-│   ├── pages/
-│   │   ├── Landing.tsx  # Public landing page
-│   │   ├── Login.tsx    # Auth pages
-│   │   ├── Signup.tsx
-│   │   ├── Dashboard.tsx
-│   │   ├── AdAccounts.tsx
-│   │   ├── Campaigns.tsx
-│   │   ├── Analytics.tsx
-│   │   ├── Pricing.tsx
-│   │   └── Settings.tsx
+│   ├── pages/            # Route components (landing, auth, dashboard, pricing, ...)
+│   ├── components/       # landing/, dashboard/, layout/, auth/, ui/ (shadcn)
+│   ├── hooks/            # useAuth and other hooks
 │   └── integrations/
-│       └── supabase/    # Supabase client + types
-└── supabase/
-    └── functions/
-        └── analyze-ad-account/
-            └── index.ts # OpenAI Edge Function
+│       └── supabase/     # Supabase client + generated types
+├── supabase/
+│   ├── functions/
+│   │   └── analyze-ad-account/   # Deno edge function (OpenAI call, auth, limits)
+│   ├── migrations/       # Usage-limit tables and reserve_analyze_attempt()
+│   └── tests/            # Usage-limit SQL and concurrency checks
+├── e2e/                  # Playwright setup
+├── public/               # Favicons and screenshots
+└── docs/                 # DECISIONS.md
 ```
 
 ---
 
-## 🗄 Database Schema
-```sql
--- Users (managed by Supabase Auth)
-auth.users
+## 🗄 Database
+Only what the code uses:
 
--- Ad Accounts
-ad_accounts (
-  id, user_id, platform, 
-  account_name, status, created_at
-)
+```
+auth.users                      -- Supabase Auth (email/password, Google OAuth)
 
--- Campaigns
-campaigns (
-  id, ad_account_id, user_id,
-  name, budget, spent, 
-  status, created_at
-)
+profiles                        -- read by the app (useAuth)
+  id, email, full_name, avatar_url, created_at, updated_at
 
--- AI Analyses
-analyses (
-  id, ad_account_id, user_id,
-  recommendations, created_at
-)
-
--- Plans
-plans (
-  id, name, price_monthly,
-  price_annual, features
-)
+analyze_usage_user_daily        -- AI analysis usage limits, written only through
+analyze_usage_global_daily      -- the reserve_analyze_attempt() function that the
+analyze_usage_user_cooldown     -- edge function calls (RLS on, no client access)
 ```
 
-*All tables protected with Row Level Security (RLS)*
+Usage limits (defined in `supabase/migrations`): 5 analyses per user per day, 50 per day
+across all users, and a 60-second cooldown per user.
+
+The `profiles` table is referenced by `useAuth` and the generated types, but no migration
+in this repo creates it. Ad accounts, campaigns, analytics and notifications shown in the
+dashboard are demo data in the front-end code, not database rows.
 
 ---
 
@@ -234,36 +211,29 @@ Logged-out users visiting protected routes
 
 ---
 
-## 💳 Stripe Integration (Ready to Connect)
+## ☁️ Hosting and Demo Data
 
-The complete pricing UI is built and production-ready with three subscription tiers:
-
-| Plan | Price | Key Limit |
-|---|---|---|
-| Starter | Free | 2 accounts, 5 AI analyses/mo |
-| Pro | $49/mo | 10 accounts, unlimited analyses |
-| Agency | $149/mo | Unlimited everything, 5 team members |
-
-**To activate Stripe:**
-1. Create Stripe products matching the three tiers
-2. Add a `stripe-webhook` Supabase Edge Function
-3. Add `subscription_status` to the users table
-4. Wire CTA buttons to Stripe Checkout
+- The frontend is hosted on Vercel.
+- Dashboard, campaigns, analytics and notification figures are demo data.
+- Auth is real (Supabase). AI analysis is real (OpenAI `gpt-5-mini` via the
+  `analyze-ad-account` edge function) and rate limited; the metrics sent for analysis
+  come from the demo accounts.
 
 ---
 
 ## 🚀 Running Locally
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 20.19+ or 22.12+ (required by Vite 8)
 - Git
-- Supabase CLI
+- Deno (only to run the edge function tests)
+- Supabase CLI (only needed to deploy the edge function to your own Supabase project)
 
 ### Setup
 ```bash
 # Clone the repository
-git clone https://github.com/markoodakos/adoptimize-030ba79e.git
-cd adoptimize-030ba79e
+git clone https://github.com/markoodakos/adoptimize.git
+cd adoptimize
 
 # Install dependencies
 npm install
@@ -278,18 +248,11 @@ Open `http://localhost:8080` in your browser.
 Supabase credentials are configured directly 
 in `src/integrations/supabase/client.ts` 
 
-## 🗺 Roadmap
+## 🗺 Planned
 
-- [ ] Stripe subscription integration
-- [ ] Facebook Ads API connection
-- [ ] Google Ads API connection  
-- [ ] YouTube Analytics API connection
-- [ ] Real-time campaign performance alerts
-- [ ] AI recommendation history/archive
-- [ ] Team collaboration features
-- [ ] White-label option for agencies
-- [ ] Custom report generation
-- [ ] Mobile app (React Native)
+- Real ad-platform data (Meta, Google, YouTube)
+- Stripe billing
+- Team features
 
 ---
 
@@ -310,10 +273,7 @@ the tool that was always missing.
 
 ## 📌 Status
 
-AdOptimize is currently in active development.
-Core features are live and functional.
-Platform API integrations and Stripe 
-billing are on the roadmap.
+Portfolio demo: real auth and AI analysis, mock dashboard data.
 
 ---
 *Built with React, TypeScript, Supabase, and OpenAI.*
