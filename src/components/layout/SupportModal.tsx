@@ -51,7 +51,7 @@ const SupportModal = ({ isOpen, onClose }: SupportModalProps) => {
           <div className="flex items-start justify-between mb-6">
             <div>
               <h2 className="text-lg font-semibold text-foreground">Contact Support</h2>
-              <p className="text-sm text-muted-foreground mt-1">We'll get back to you within 24 hours</p>
+              <p className="text-sm text-muted-foreground mt-1">We&apos;ll get back to you within 24 hours</p>
             </div>
             <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
               <X size={18} />

@@ -15,7 +15,7 @@ npm run dev                # http://localhost:8080
 npm run lint
 npm test                   # vitest
 npm run build
-cd supabase/functions/analyze-ad-account && deno test --allow-read --allow-env analyze_test.ts
+cd supabase/functions/analyze-ad-account && deno test --frozen --allow-read
 ```
 Deno must be installed for the last command (20 tests pass as of the last run).
 `supabase/tests/analyze_usage_concurrency.ts` needs a disposable local Postgres and is not

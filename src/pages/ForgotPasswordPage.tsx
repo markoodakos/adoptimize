@@ -46,7 +46,7 @@ const ForgotPasswordPage = () => {
         <>
           <h2 className="text-2xl font-bold text-foreground">Reset your password</h2>
           <p className="text-sm text-muted-foreground mt-1 mb-8">
-            Enter your email and we'll send you a reset link
+            Enter your email and we&apos;ll send you a reset link
           </p>
 
           <form onSubmit={handleSubmit}>

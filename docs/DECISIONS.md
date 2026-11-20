@@ -10,3 +10,4 @@
 - 2026-11-19 — Landing copy describes only working features; integrations and billing are marked as coming soon / preview.
 - 2026-11-19 — Target audience: SaaS founders and businesses. After refinement: guest demo, try-it AI, design polish, case study. Claude hooks moved to optional.
 - 2026-11-20 — Removed the two Lovable URLs from Supabase Auth redirect URLs; Lovable no longer used.
+- 2026-11-20 — CI (GitHub Actions) on every PR and push to main: ESLint, TypeScript check, Vitest, Vite build, and Deno tests for analyze-ad-account. ESLint ignores dist/. No secrets in CI.

@@ -1,5 +1,4 @@
 import { Linkedin } from "lucide-react"
-import logoDark from "@/assets/brand/adoptimize_logo_dark.svg"
 
 const About = () => {
   return (
