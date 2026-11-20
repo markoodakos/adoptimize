@@ -2,3 +2,11 @@
 
 - 2026-11-18 — npm is the only package manager; package-lock.json kept, bun lockfiles removed.
 - 2026-11-18 — README describes only what exists in the code; demo data is labelled as demo data.
+- 2026-11-19 — Demo accounts use invented brand names; no real brands.
+- 2026-11-19 — Testimonials removed; no invented social proof on the landing page.
+- 2026-11-19 — Dashboard shows a "Demo data" notice; unused hardcoded AI insights panel removed (the real result shows in the Analyze modal).
+- 2026-11-19 — Landing and pricing pages show no invented stats, ratings or customer counts.
+- 2026-11-19 — Added http://localhost:8080/\*\* to Supabase Auth redirect URLs for local Google login; Site URL unchanged.
+- 2026-11-19 — Landing copy describes only working features; integrations and billing are marked as coming soon / preview.
+- 2026-11-19 — Target audience: SaaS founders and businesses. After refinement: guest demo, try-it AI, design polish, case study. Claude hooks moved to optional.
+- 2026-11-20 — Removed the two Lovable URLs from Supabase Auth redirect URLs; Lovable no longer used.

@@ -90,6 +90,12 @@ const PricingPreview = ({ onContactClick }: PricingPreviewProps) => {
           >
             Start free. Upgrade when ready. Cancel anytime.
           </p>
+          <p
+            className="text-xs mt-3"
+            style={{ color: "rgba(252,252,252,0.45)" }}
+          >
+            Preview pricing: billing isn&apos;t connected yet.
+          </p>
         </div>
 
         {/* Cards */}

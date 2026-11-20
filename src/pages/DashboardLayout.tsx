@@ -7,20 +7,18 @@ import SupportModal from "@/components/layout/SupportModal";
 import StatCards from "@/components/dashboard/StatCards";
 import ChartsRow from "@/components/dashboard/ChartsRow";
 import AdAccountsTable from "@/components/dashboard/AdAccountsTable";
-import AIAnalysisPanel, { type AnalysisTarget } from "@/components/dashboard/AIAnalysisPanel";
 
 const DashboardLayout = () => {
-  const [analysisTarget, setAnalysisTarget] = useState<AnalysisTarget | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [connectModalOpen, setConnectModalOpen] = useState(false);
   const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState([
-    { id: 1, message: "Nike Campaign CTR dropped below 2%", time: "2 hours ago", read: false },
-    { id: 2, message: "Reebok Feed spend limit at 85%", time: "5 hours ago", read: false },
-    { id: 3, message: "Puma Pre-roll has exited learning phase", time: "1 day ago", read: false },
-    { id: 4, message: "Adidas Stories conversion rate improved +12%", time: "2 days ago", read: true },
+    { id: 1, message: "Norvalis Campaign CTR dropped below 2%", time: "2 hours ago", read: false },
+    { id: 2, message: "Haldwin Feed spend limit at 85%", time: "5 hours ago", read: false },
+    { id: 3, message: "Quenra Pre-roll has exited learning phase", time: "1 day ago", read: false },
+    { id: 4, message: "Brevik Stories conversion rate improved +12%", time: "2 days ago", read: true },
   ]);
 
   const unreadCount = notifications.filter(n => !n.read).length;
@@ -41,11 +39,10 @@ const DashboardLayout = () => {
           <div className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-8">
             <div className="mb-6"><StatCards /></div>
             <div className="mt-6"><ChartsRow /></div>
-            <div className="mt-6"><AdAccountsTable onAnalyze={setAnalysisTarget} searchQuery={searchQuery} onConnectClick={() => setConnectModalOpen(true)} /></div>
+            <div className="mt-6"><AdAccountsTable searchQuery={searchQuery} onConnectClick={() => setConnectModalOpen(true)} /></div>
           </div>
         </main>
       </div>
-      <AIAnalysisPanel target={analysisTarget} onClose={() => setAnalysisTarget(null)} />
     </div>
   );
 };

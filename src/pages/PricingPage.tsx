@@ -142,10 +142,16 @@ const PricingPage = () => {
             Simple, transparent pricing
           </h1>
           <p
-            className="text-lg mb-8"
+            className="text-lg mb-2"
             style={{ color: "rgba(255,255,255,0.6)" }}
           >
             Start free. Scale when ready. Cancel anytime.
+          </p>
+          <p
+            className="text-xs mb-8"
+            style={{ color: "rgba(255,255,255,0.45)" }}
+          >
+            Preview pricing: billing isn&apos;t connected yet.
           </p>
 
           {/* Billing toggle */}
@@ -426,7 +432,7 @@ const PricingPage = () => {
             className="text-base mb-8"
             style={{ color: "rgba(255,255,255,0.6)" }}
           >
-            Join hundreds of agencies already using AdOptimize.
+            Built for agencies managing Facebook, Instagram and YouTube ads.
           </p>
           <a
             href="/signup"

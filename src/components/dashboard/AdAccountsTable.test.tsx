@@ -56,7 +56,7 @@ describe("AdAccountsTable analyze", () => {
     });
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
-    render(<AdAccountsTable onAnalyze={vi.fn()} searchQuery="" />);
+    render(<AdAccountsTable searchQuery="" />);
     fireEvent.click(screen.getAllByRole("button", { name: "Analyze" })[0]);
 
     await waitFor(() => {
@@ -66,7 +66,7 @@ describe("AdAccountsTable analyze", () => {
     expect(invoke).toHaveBeenCalledWith("analyze-ad-account", {
       headers: { Authorization: "Bearer user-access-token" },
       body: {
-        accountName: "Nike Campaign",
+        accountName: "Norvalis Campaign",
         platform: "Facebook",
         spend: 4200,
         impressions: 80000,
@@ -83,7 +83,7 @@ describe("AdAccountsTable analyze", () => {
     getSession.mockResolvedValue({ data: { session: null }, error: null });
     getUser.mockResolvedValue({ data: { user: null }, error: { message: "Auth session missing" } });
 
-    render(<AdAccountsTable onAnalyze={vi.fn()} searchQuery="" />);
+    render(<AdAccountsTable searchQuery="" />);
     fireEvent.click(screen.getAllByRole("button", { name: "Analyze" })[0]);
 
     await waitFor(() => {
@@ -102,7 +102,7 @@ describe("AdAccountsTable analyze", () => {
       .mockResolvedValueOnce({ data: { session: null }, error: null });
     getUser.mockResolvedValue({ data: { user: null }, error: { message: "jwt expired" } });
 
-    render(<AdAccountsTable onAnalyze={vi.fn()} searchQuery="" />);
+    render(<AdAccountsTable searchQuery="" />);
     fireEvent.click(screen.getAllByRole("button", { name: "Analyze" })[0]);
 
     await waitFor(() => {
@@ -128,7 +128,7 @@ describe("AdAccountsTable analyze", () => {
       },
     });
 
-    render(<AdAccountsTable onAnalyze={vi.fn()} searchQuery="" />);
+    render(<AdAccountsTable searchQuery="" />);
     fireEvent.click(screen.getAllByRole("button", { name: "Analyze" })[0]);
 
     await waitFor(() => {
@@ -147,7 +147,7 @@ describe("AdAccountsTable analyze", () => {
       release = resolve;
     }));
 
-    render(<AdAccountsTable onAnalyze={vi.fn()} searchQuery="" />);
+    render(<AdAccountsTable searchQuery="" />);
     const buttons = screen.getAllByRole("button", { name: "Analyze" });
     fireEvent.click(buttons[0]);
     fireEvent.click(buttons[1]);
