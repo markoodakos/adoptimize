@@ -79,9 +79,9 @@ const About = () => {
               </p>
             </div>
             <a
-              href="https://linkedin.com/in/marko-odak-a229a9381"
+              href="https://www.linkedin.com/in/marko-odak-a229a9381/"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="ml-auto transition-opacity hover:opacity-70"
               style={{ color: "#00454A" }}
             >

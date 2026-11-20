@@ -27,8 +27,7 @@ const ConnectAccountModal = ({ isOpen, onClose }: ConnectAccountModalProps) => {
   const handleTileClick = (platformLabel: string, platformId: string) => {
     setActiveTile(platformId);
     toast({
-      title: `${platformLabel} integration coming soon`,
-      description: "We'll notify you when this platform is available."
+      title: `${platformLabel} integration is coming soon.`,
     });
   };
 

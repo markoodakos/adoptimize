@@ -182,9 +182,9 @@ const Footer = ({ onContactClick }: FooterProps) => {
           {/* Social icons */}
           <div style={{ display: "flex", gap: "16px" }}>
             <a
-              href="https://linkedin.com/in/markoodak"
+              href="https://www.linkedin.com/in/marko-odak-a229a9381/"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               style={{
                 color: "rgba(252,252,252,0.4)",
                 transition: "color 0.2s ease",
@@ -201,9 +201,9 @@ const Footer = ({ onContactClick }: FooterProps) => {
               <Linkedin size={18} />
             </a>
             <a
-              href="https://github.com/markoodakos"
+              href="https://github.com/markoodakos/adoptimize"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               style={{
                 color: "rgba(252,252,252,0.4)",
                 transition: "color 0.2s ease",

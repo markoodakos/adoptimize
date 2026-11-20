@@ -16,8 +16,8 @@ const features = [
   },
   {
     icon: TrendingUp,
-    title: "Real-Time Insights",
-    desc: "Live performance data across all campaigns, updated continuously."
+    title: "Performance Insights",
+    desc: "Spend, CTR and conversions across all campaigns in one place."
   },
   {
     icon: Lightbulb,
@@ -31,8 +31,8 @@ const features = [
   },
   {
     icon: Shield,
-    title: "Secure & Reliable",
-    desc: "Enterprise-grade security for your ad accounts and campaign data."
+    title: "Secure Sign-in",
+    desc: "Email or Google sign-in via Supabase Auth."
   },
 ]
 

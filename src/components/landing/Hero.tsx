@@ -189,22 +189,6 @@ const Hero = () => {
               Supports Facebook, Instagram & YouTube Ads
             </span>
           </div>
-
-          {/* 6. STAR RATING */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-            }}
-          >
-            <span style={{ color: "#ECFBA9", fontSize: "14px", letterSpacing: "2px" }}>
-              ★★★★★
-            </span>
-            <span style={{ color: "rgba(252,252,252,0.5)", fontSize: "12px" }}>
-              5.0 · Trusted by 500+ agencies
-            </span>
-          </div>
         </div>
 
         {/* RIGHT COLUMN */}
@@ -241,9 +225,9 @@ const Hero = () => {
         }}
       >
         {[
-          { value: "2,400+", label: "Ads Analyzed" },
-          { value: "38%", label: "Avg. Performance Lift" },
-          { value: "$4.2M+", label: "Ad Spend Managed" },
+          { value: "3 platforms", label: "Facebook, Instagram, YouTube" },
+          { value: "AI-powered", label: "Recommendations per account" },
+          { value: "For agencies", label: "One dashboard for your ad accounts" },
         ].map((stat, i) => (
           <div
             key={i}

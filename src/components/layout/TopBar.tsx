@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Search, Bell, Sun, Moon, Menu, HelpCircle } from "lucide-react";
+import { Search, Bell, Sun, Moon, Menu, HelpCircle, Info } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 interface TopBarProps {
@@ -34,6 +35,7 @@ const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0
   const isHidden = currentRoute === "/settings";
 
   return (
+    <>
     <header className="sticky top-0 z-10 h-16 bg-background border-b border-border border-b-neutral-100 dark:border-b-neutral-800 px-6 flex items-center gap-2 w-full">
       {/* 1. Hamburger — mobile only */}
       <button
@@ -118,6 +120,19 @@ const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0
         </Button>
       </div>
     </header>
+    {/* Demo data notice: TopBar is rendered by every dashboard page, so this shows on all of them */}
+    <div className="px-4 pt-3 sm:px-6 lg:px-8">
+      <Alert
+        role="note"
+        className="flex items-center gap-2 rounded-xl border-primary/20 bg-primary/5 px-3 py-2 [&>svg]:static [&>svg]:text-primary [&>svg~*]:pl-0 [&>svg+div]:translate-y-0"
+      >
+        <Info size={14} className="flex-shrink-0" />
+        <AlertDescription className="text-xs text-foreground/80">
+          Demo data: figures are sample values. AI analysis is real.
+        </AlertDescription>
+      </Alert>
+    </div>
+    </>
   );
 };
 

@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { Facebook, Instagram, Youtube, Loader2, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import type { AnalysisTarget } from "./AIAnalysisPanel";
 
 interface Account {
   id: number;
@@ -15,17 +14,16 @@ interface Account {
 }
 
 interface AdAccountsTableProps {
-  onAnalyze: (target: AnalysisTarget) => void;
   searchQuery: string;
   onConnectClick?: () => void;
 }
 
 const accounts: Account[] = [
-  { id: 1, platform: "Facebook", account: "Nike Campaign", campaigns: 8, spend: "$4,200", ctr: 4.2, status: "Active" },
-  { id: 2, platform: "Instagram", account: "Adidas Stories", campaigns: 5, spend: "$3,100", ctr: 3.1, status: "Active" },
-  { id: 3, platform: "YouTube", account: "Puma Pre-roll", campaigns: 3, spend: "$2,800", ctr: 1.8, status: "Paused" },
-  { id: 4, platform: "Facebook", account: "Reebok Feed", campaigns: 6, spend: "$1,500", ctr: 2.7, status: "Active" },
-  { id: 5, platform: "Instagram", account: "Under Armour", campaigns: 4, spend: "$900", ctr: 0.9, status: "Paused" },
+  { id: 1, platform: "Facebook", account: "Norvalis Campaign", campaigns: 8, spend: "$4,200", ctr: 4.2, status: "Active" },
+  { id: 2, platform: "Instagram", account: "Brevik Stories", campaigns: 5, spend: "$3,100", ctr: 3.1, status: "Active" },
+  { id: 3, platform: "YouTube", account: "Quenra Pre-roll", campaigns: 3, spend: "$2,800", ctr: 1.8, status: "Paused" },
+  { id: 4, platform: "Facebook", account: "Haldwin Feed", campaigns: 6, spend: "$1,500", ctr: 2.7, status: "Active" },
+  { id: 5, platform: "Instagram", account: "Pellmoor", campaigns: 4, spend: "$900", ctr: 0.9, status: "Paused" },
 ];
 
 const platformIcon = (platform: Account["platform"]) => {

@@ -1,8 +1,8 @@
 const steps = [
   {
     number: "1",
-    title: "Connect Your Accounts",
-    desc: "Link your Facebook, Instagram or YouTube ad accounts securely in seconds."
+    title: "Pick an Ad Account",
+    desc: "Start with the demo accounts. Direct Facebook, Instagram and YouTube connections are coming soon."
   },
   {
     number: "2",

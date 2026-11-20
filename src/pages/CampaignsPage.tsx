@@ -9,12 +9,12 @@ import { Megaphone, Filter, Globe, Camera, Play } from "lucide-react";
 const platforms = ["All Platforms", "Facebook", "Instagram", "YouTube"];
 
 const campaigns = [
-  { id: 1, campaign: "Summer Sale 2026", platform: "Facebook", account: "Nike Campaign", budget: "$2,000", spent: "$1,240", ctr: 4.8, status: "Active" },
-  { id: 2, campaign: "Brand Awareness Q1", platform: "Instagram", account: "Adidas Stories", budget: "$1,500", spent: "$980", ctr: 3.2, status: "Active" },
-  { id: 3, campaign: "Product Launch", platform: "YouTube", account: "Puma Pre-roll", budget: "$3,000", spent: "$2,100", ctr: 2.1, status: "Paused" },
-  { id: 4, campaign: "Retargeting Flow", platform: "Facebook", account: "Reebok Feed", budget: "$800", spent: "$650", ctr: 5.1, status: "Active" },
-  { id: 5, campaign: "Story Sequence", platform: "Instagram", account: "Under Armour", budget: "$600", spent: "$320", ctr: 1.4, status: "Paused" },
-  { id: 6, campaign: "Holiday Push", platform: "Facebook", account: "Nike Campaign", budget: "$2,500", spent: "$890", ctr: 3.9, status: "Active" },
+  { id: 1, campaign: "Summer Sale 2026", platform: "Facebook", account: "Norvalis Campaign", budget: "$2,000", spent: "$1,240", ctr: 4.8, status: "Active" },
+  { id: 2, campaign: "Brand Awareness Q1", platform: "Instagram", account: "Brevik Stories", budget: "$1,500", spent: "$980", ctr: 3.2, status: "Active" },
+  { id: 3, campaign: "Product Launch", platform: "YouTube", account: "Quenra Pre-roll", budget: "$3,000", spent: "$2,100", ctr: 2.1, status: "Paused" },
+  { id: 4, campaign: "Retargeting Flow", platform: "Facebook", account: "Haldwin Feed", budget: "$800", spent: "$650", ctr: 5.1, status: "Active" },
+  { id: 5, campaign: "Story Sequence", platform: "Instagram", account: "Pellmoor", budget: "$600", spent: "$320", ctr: 1.4, status: "Paused" },
+  { id: 6, campaign: "Holiday Push", platform: "Facebook", account: "Norvalis Campaign", budget: "$2,500", spent: "$890", ctr: 3.9, status: "Active" },
 ];
 
 const CampaignsPage = () => {
@@ -23,10 +23,10 @@ const CampaignsPage = () => {
   const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState([
-    { id: 1, message: "Nike Campaign CTR dropped below 2%", time: "2 hours ago", read: false },
-    { id: 2, message: "Reebok Feed spend limit at 85%", time: "5 hours ago", read: false },
-    { id: 3, message: "Puma Pre-roll has exited learning phase", time: "1 day ago", read: false },
-    { id: 4, message: "Adidas Stories conversion rate improved +12%", time: "2 days ago", read: true },
+    { id: 1, message: "Norvalis Campaign CTR dropped below 2%", time: "2 hours ago", read: false },
+    { id: 2, message: "Haldwin Feed spend limit at 85%", time: "5 hours ago", read: false },
+    { id: 3, message: "Quenra Pre-roll has exited learning phase", time: "1 day ago", read: false },
+    { id: 4, message: "Brevik Stories conversion rate improved +12%", time: "2 days ago", read: true },
   ]);
   const unreadCount = notifications.filter(n => !n.read).length;
   const handleMarkAllRead = () => {

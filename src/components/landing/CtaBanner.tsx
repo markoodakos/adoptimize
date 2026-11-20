@@ -31,7 +31,7 @@ const CtaBanner = () => {
           marginBottom: "40px"
         }}
       >
-        Join 500+ agencies already scaling smarter with AdOptimize.
+        Built for agencies managing Facebook, Instagram and YouTube ads.
       </p>
       <button
         onClick={() => navigate("/signup")}

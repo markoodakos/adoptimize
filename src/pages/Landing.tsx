@@ -3,7 +3,6 @@ import Hero from "@/components/landing/Hero"
 import Features from "@/components/landing/Features"
 import HowItWorks from "@/components/landing/HowItWorks"
 import KeyBenefits from "@/components/landing/KeyBenefits"
-import SocialProof from "@/components/landing/SocialProof"
 import PricingPreview from "@/components/landing/PricingPreview"
 import About from "@/components/landing/About"
 import CtaBanner from "@/components/landing/CtaBanner"
@@ -40,7 +39,6 @@ const Landing = () => {
       <Features />
       <HowItWorks />
       <KeyBenefits />
-      <SocialProof />
       <PricingPreview onContactClick={() => setSupportOpen(true)} />
       <About />
       <CtaBanner />
