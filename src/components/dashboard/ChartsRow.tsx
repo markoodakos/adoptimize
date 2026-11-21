@@ -10,6 +10,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { ctrData } from "@/data/mockData";
 
 const spendData = [
   { day: "Jan 1", facebook: 2100, instagram: 1400 },
@@ -42,13 +43,6 @@ const spendData = [
   { day: "Jan 28", facebook: 2000, instagram: 1350 },
   { day: "Jan 29", facebook: 2400, instagram: 1600 },
   { day: "Jan 30", facebook: 2800, instagram: 1800 },
-];
-
-const ctrData = [
-  { week: "Week 1", facebook: 4.2, instagram: 3.8, youtube: 2.1 },
-  { week: "Week 2", facebook: 4.8, instagram: 4.1, youtube: 2.4 },
-  { week: "Week 3", facebook: 5.2, instagram: 4.6, youtube: 2.8 },
-  { week: "Week 4", facebook: 5.8, instagram: 5.1, youtube: 3.2 },
 ];
 
 const SpendTooltip = ({ active, payload, label }: any) => {
