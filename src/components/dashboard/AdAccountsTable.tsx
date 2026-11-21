@@ -3,6 +3,8 @@ import { Facebook, Instagram, Youtube, Loader2, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { accounts, type Account } from "@/data/mockData";
+import { useSession } from "@/hooks/useSession";
+import GuestAnalyzeDialog, { GUEST_ANALYZE_RETURN_HERE } from "@/components/dashboard/GuestAnalyzeDialog";
 
 interface AdAccountsTableProps {
   searchQuery: string;
@@ -73,6 +75,8 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
   const [modal, setModal] = useState<{ accountName: string; content: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const analyzeInFlight = useRef(false);
+  const { loading: sessionLoading, isGuest } = useSession();
+  const [guestPromptOpen, setGuestPromptOpen] = useState(false);
 
   const { toast } = useToast();
 
@@ -94,6 +98,12 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
 
 
   const handleAnalyze = async (account: { id: number; account: string; platform: string; spend: string }) => {
+    // Guests get a sign-in prompt; nothing below (Supabase or the edge function) runs.
+    if (sessionLoading) return;
+    if (isGuest) {
+      setGuestPromptOpen(true);
+      return;
+    }
     if (analyzeInFlight.current) return;
     analyzeInFlight.current = true;
     setAnalyzingId(account.id);
@@ -246,6 +256,13 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
           </table>
         </div>
       </div>
+
+      <GuestAnalyzeDialog
+        open={guestPromptOpen}
+        onOpenChange={setGuestPromptOpen}
+        next="/dashboard"
+        description={GUEST_ANALYZE_RETURN_HERE}
+      />
 
       {/* Modal */}
       {modal && (

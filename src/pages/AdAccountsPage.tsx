@@ -7,6 +7,8 @@ import NotificationsPanel from "@/components/layout/NotificationsPanel";
 import { Globe, Camera, Play, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { accounts, initialNotifications } from "@/data/mockData";
+import { useSession } from "@/hooks/useSession";
+import GuestAnalyzeDialog, { GUEST_ANALYZE_GO_TO_OVERVIEW } from "@/components/dashboard/GuestAnalyzeDialog";
 
 const AdAccountsPage = () => {
   const { toast } = useToast();
@@ -17,6 +19,8 @@ const AdAccountsPage = () => {
   const [notifOpen, setNotifOpen] = useState(false);
   const [analyzingId, setAnalyzingId] = useState<number | null>(null);
   const [notifications, setNotifications] = useState(initialNotifications);
+  const { loading: sessionLoading, isGuest } = useSession();
+  const [guestPromptOpen, setGuestPromptOpen] = useState(false);
 
   const unreadCount = notifications.filter(n => !n.read).length;
   const handleMarkAllRead = () => {
@@ -24,6 +28,11 @@ const AdAccountsPage = () => {
   };
 
   const handleAnalyze = (accountName: string, id: number) => {
+    if (sessionLoading) return;
+    if (isGuest) {
+      setGuestPromptOpen(true);
+      return;
+    }
     setAnalyzingId(id);
     setTimeout(() => {
       setAnalyzingId(null);
@@ -114,6 +123,13 @@ const AdAccountsPage = () => {
       </div>
       <ConnectAccountModal isOpen={connectModalOpen} onClose={() => setConnectModalOpen(false)} />
       <SupportModal isOpen={supportModalOpen} onClose={() => setSupportModalOpen(false)} />
+      {/* Real analysis runs on the Overview for now, so sign-in from here returns there. */}
+      <GuestAnalyzeDialog
+        open={guestPromptOpen}
+        onOpenChange={setGuestPromptOpen}
+        next="/dashboard"
+        description={GUEST_ANALYZE_GO_TO_OVERVIEW}
+      />
     </div>
   );
 };

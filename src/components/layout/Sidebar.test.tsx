@@ -1,0 +1,99 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import Sidebar from "./Sidebar";
+import StatCards from "@/components/dashboard/StatCards";
+import { noSession, profilesQuery, subscription, userSession } from "@/test/supabaseMock";
+
+// Use Vitest's injected globals. Importing from "vitest" evaluates a second copy in this setup.
+
+const { getSession, onAuthStateChange, signOut, from } = vi.hoisted(() => ({
+  getSession: vi.fn(),
+  onAuthStateChange: vi.fn(),
+  signOut: vi.fn(),
+  from: vi.fn(),
+}));
+
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    auth: {
+      getSession: (...args: unknown[]) => getSession(...args),
+      onAuthStateChange: (...args: unknown[]) => onAuthStateChange(...args),
+      signOut: (...args: unknown[]) => signOut(...args),
+    },
+    from: (...args: unknown[]) => from(...args),
+  },
+}));
+
+const Location = () => {
+  const location = useLocation();
+  return <output data-testid="location">{location.pathname + location.search}</output>;
+};
+
+const renderAt = async (path: string, ui: React.ReactNode) => {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      {ui}
+      <Location />
+    </MemoryRouter>,
+  );
+  await act(async () => {});
+};
+
+describe("Sidebar user block", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    onAuthStateChange.mockReturnValue(subscription());
+    from.mockImplementation(profilesQuery({ id: "u", full_name: "Pat Lee", avatar_url: null, email: "pat@example.com" }));
+    signOut.mockResolvedValue({ error: null });
+  });
+
+  it("shows a guest a Sign in button that returns to the current page", async () => {
+    getSession.mockResolvedValue(noSession);
+    await renderAt("/campaigns", <Sidebar isOpen onClose={() => {}} />);
+
+    expect(screen.getByText("Guest")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+    expect(from).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(screen.getByTestId("location").textContent).toBe("/login?next=%2Fcampaigns");
+  });
+
+  it("shows a signed-in user's name and signs out as before", async () => {
+    getSession.mockResolvedValue(userSession({ full_name: "Pat Lee" }));
+    await renderAt("/dashboard", <Sidebar isOpen onClose={() => {}} />);
+
+    expect(await screen.findByText("Pat Lee")).toBeTruthy();
+    expect(screen.queryByText("Guest")).toBeNull();
+    expect(from).toHaveBeenCalledWith("profiles");
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(screen.getByTestId("location").textContent).toBe("/login"));
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("StatCards greeting", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    onAuthStateChange.mockReturnValue(subscription());
+  });
+
+  it("welcomes a guest to the demo", async () => {
+    getSession.mockResolvedValue(noSession);
+    await renderAt("/dashboard", <StatCards />);
+    expect(screen.getByText("Welcome to the AdOptimize demo.")).toBeTruthy();
+  });
+
+  it("welcomes a signed-in user back by name", async () => {
+    getSession.mockResolvedValue(userSession({ full_name: "Pat Lee" }));
+    await renderAt("/dashboard", <StatCards />);
+    expect(screen.getByText("Welcome back, Pat Lee.")).toBeTruthy();
+  });
+
+  it("falls back to the email name", async () => {
+    getSession.mockResolvedValue(userSession({}, "sam@example.com"));
+    await renderAt("/dashboard", <StatCards />);
+    expect(screen.getByText("Welcome back, sam.")).toBeTruthy();
+  });
+});
