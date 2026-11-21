@@ -149,7 +149,7 @@ const Hero = () => {
               Get Started Free
             </button>
             <button
-              onClick={() => navigate("/pricing")}
+              onClick={() => navigate("/dashboard")}
               onMouseEnter={() => setSecondaryHovered(true)}
               onMouseLeave={() => setSecondaryHovered(false)}
               style={{
@@ -168,7 +168,7 @@ const Hero = () => {
                 transition: "all 0.2s ease",
               }}
             >
-              See Pricing
+              View demo
             </button>
           </div>
 
