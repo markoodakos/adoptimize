@@ -31,6 +31,9 @@ recommendations for every ad account.
 
 ## ✨ Key Features
 
+- **Guest Demo** — "View demo" on the landing page opens
+  the dashboard, ad accounts, campaigns and analytics
+  without an account (demo data); AI analysis needs sign-in
 - **AI-Powered Analysis** — Click "Analyze" on any 
   ad account to receive instant GPT-powered 
   recommendations prioritized by impact
@@ -199,14 +202,23 @@ modal with copy-to-clipboard
 ## 🔐 Authentication Flow
 ```
 Public routes:    /  /login  /signup  /pricing
-Protected routes: /dashboard  /ad-accounts
-                  /campaigns  /analytics  /settings
+Guest demo:       /dashboard  /ad-accounts
+                  /campaigns  /analytics
+Signed in only:   /settings
 
-Logged-in users visiting public routes
-→ Auto-redirected to /dashboard
+Logged-in users visiting /, /login or /signup
+→ Auto-redirected to /dashboard (or to ?next=)
 
-Logged-out users visiting protected routes  
-→ Auto-redirected to /login
+Logged-out users on demo routes
+→ See demo data as "Guest"; Analyze opens a
+  sign-in prompt and never calls the edge function
+
+Logged-out users visiting /settings
+→ Redirected to /login?next=/settings
+
+After sign-in (email or Google)
+→ Back to the page given by ?next= (known app
+  routes only; anything else goes to /dashboard)
 ```
 
 ---
