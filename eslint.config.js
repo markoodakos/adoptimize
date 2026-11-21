@@ -2,7 +2,7 @@ import js from '@eslint/js'
 import prettier from 'eslint-config-prettier'
 import pluginReact from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
-import { defineConfig } from 'eslint/config'
+import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
@@ -10,6 +10,11 @@ import importPlugin from 'eslint-plugin-import'
 import unusedImports from 'eslint-plugin-unused-imports'
 
 export default defineConfig([
+  // =================================================
+  // GLOBAL IGNORES (build output and test reports)
+  // =================================================
+  globalIgnores(['dist/', 'coverage/', 'playwright-report/', 'test-results/']),
+
   // =================================================
   // BASE JAVASCRIPT
   // =================================================

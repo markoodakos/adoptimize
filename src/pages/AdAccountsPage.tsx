@@ -4,7 +4,7 @@ import TopBar from "@/components/layout/TopBar";
 import ConnectAccountModal from "@/components/dashboard/ConnectAccountModal";
 import SupportModal from "@/components/layout/SupportModal";
 import NotificationsPanel from "@/components/layout/NotificationsPanel";
-import { CreditCard, Globe, Camera, Play, Loader2 } from "lucide-react";
+import { Globe, Camera, Play, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const accounts = [

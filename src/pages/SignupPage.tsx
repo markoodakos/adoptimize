@@ -126,7 +126,7 @@ const SignupPage = () => {
               lineHeight: 1.6,
               maxWidth: "360px",
             }}>
-              We've sent a confirmation link to{" "}
+              We&apos;ve sent a confirmation link to{" "}
               <span style={{ color: "#ECFBA9", fontWeight: 600 }}>
                 {submittedEmail}
               </span>
@@ -138,7 +138,7 @@ const SignupPage = () => {
             fontSize: "14px",
             color: "rgba(252,252,252,0.55)",
           }}>
-            Didn't receive the email? Check your spam folder or{" "}
+            Didn&apos;t receive the email? Check your spam folder or{" "}
             {resendSent ? (
               <span style={{ color: "#ECFBA9" }}>Email sent!</span>
             ) : (
