@@ -12,3 +12,4 @@
 - 2026-11-20 — Removed the two Lovable URLs from Supabase Auth redirect URLs; Lovable no longer used.
 - 2026-11-20 — CI (GitHub Actions) on every PR and push to main: ESLint, TypeScript check, Vitest, Vite build, and Deno tests for analyze-ad-account. ESLint ignores dist/. No secrets in CI.
 - 2026-11-21 — Reset-password page uses AuthLayout, shows an invalid/expired-link message before the form, and goes to the dashboard with a "Password updated" toast after saving.
+- 2026-11-21 — Sidebar avatar uses the shadcn Avatar: profile photo when it loads, initials otherwise (no broken image).
