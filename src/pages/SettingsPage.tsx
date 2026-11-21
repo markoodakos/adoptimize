@@ -8,18 +8,14 @@ import NotificationsPanel from "@/components/layout/NotificationsPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Sun, Moon } from "lucide-react";
+import { initialNotifications } from "@/data/mockData";
 
 const SettingsPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [connectModalOpen, setConnectModalOpen] = useState(false);
   const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState([
-    { id: 1, message: "Norvalis Campaign CTR dropped below 2%", time: "2 hours ago", read: false },
-    { id: 2, message: "Haldwin Feed spend limit at 85%", time: "5 hours ago", read: false },
-    { id: 3, message: "Quenra Pre-roll has exited learning phase", time: "1 day ago", read: false },
-    { id: 4, message: "Brevik Stories conversion rate improved +12%", time: "2 days ago", read: true },
-  ]);
+  const [notifications, setNotifications] = useState(initialNotifications);
   const unreadCount = notifications.filter(n => !n.read).length;
   const handleMarkAllRead = () => {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));

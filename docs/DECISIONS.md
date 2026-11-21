@@ -13,3 +13,4 @@
 - 2026-11-20 — CI (GitHub Actions) on every PR and push to main: ESLint, TypeScript check, Vitest, Vite build, and Deno tests for analyze-ad-account. ESLint ignores dist/. No secrets in CI.
 - 2026-11-21 — Reset-password page uses AuthLayout, shows an invalid/expired-link message before the form, and goes to the dashboard with a "Password updated" toast after saving.
 - 2026-11-21 — Sidebar avatar uses the shadcn Avatar: profile photo when it loads, initials otherwise (no broken image).
+- 2026-11-21 — Step 4 hygiene: removed Lovable leftovers (Index.tsx, NotFound.tsx, plan file, lovable-tagger) and unused assets; mock data in one module (src/data/mockData.ts); LF line endings via .gitattributes; removed unused @tailwindcss/typography (replaces branch fix/tailwind-dependency-security); pricing features aligned between /pricing and the landing preview.

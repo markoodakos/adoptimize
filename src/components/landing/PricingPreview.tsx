@@ -57,6 +57,7 @@ const plans = [
       "All 3 platforms",
       "Unlimited campaigns",
       "Export recommendations",
+      "Advanced analytics",
       "5 team members",
       "Custom reports",
       "Priority support",

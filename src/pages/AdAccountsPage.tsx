@@ -6,14 +6,7 @@ import SupportModal from "@/components/layout/SupportModal";
 import NotificationsPanel from "@/components/layout/NotificationsPanel";
 import { Globe, Camera, Play, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
-const accounts = [
-  { id: 1, platform: "Facebook", account: "Norvalis Campaign", campaigns: 8, spend: "$4,200", ctr: 4.2, status: "Active" },
-  { id: 2, platform: "Instagram", account: "Brevik Stories", campaigns: 5, spend: "$3,100", ctr: 3.1, status: "Active" },
-  { id: 3, platform: "YouTube", account: "Quenra Pre-roll", campaigns: 3, spend: "$2,800", ctr: 1.8, status: "Paused" },
-  { id: 4, platform: "Facebook", account: "Haldwin Feed", campaigns: 6, spend: "$1,500", ctr: 2.7, status: "Active" },
-  { id: 5, platform: "Instagram", account: "Pellmoor", campaigns: 4, spend: "$900", ctr: 0.9, status: "Paused" },
-];
+import { accounts, initialNotifications } from "@/data/mockData";
 
 const AdAccountsPage = () => {
   const { toast } = useToast();
@@ -23,12 +16,7 @@ const AdAccountsPage = () => {
   const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [analyzingId, setAnalyzingId] = useState<number | null>(null);
-  const [notifications, setNotifications] = useState([
-    { id: 1, message: "Norvalis Campaign CTR dropped below 2%", time: "2 hours ago", read: false },
-    { id: 2, message: "Haldwin Feed spend limit at 85%", time: "5 hours ago", read: false },
-    { id: 3, message: "Quenra Pre-roll has exited learning phase", time: "1 day ago", read: false },
-    { id: 4, message: "Brevik Stories conversion rate improved +12%", time: "2 days ago", read: true },
-  ]);
+  const [notifications, setNotifications] = useState(initialNotifications);
 
   const unreadCount = notifications.filter(n => !n.read).length;
   const handleMarkAllRead = () => {

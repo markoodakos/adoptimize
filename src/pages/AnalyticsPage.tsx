@@ -12,6 +12,7 @@ import {
   Tooltip, Legend,
   ResponsiveContainer
 } from "recharts";
+import { ctrData, initialNotifications } from "@/data/mockData";
 
 const dateOptions = ["Last 7 days", "Last 30 days", "Last 90 days", "This year"];
 
@@ -26,13 +27,6 @@ const impressionsData = [
   { day: "Jan 22", value: 34000 }, { day: "Jan 23", value: 38000 }, { day: "Jan 24", value: 45000 },
   { day: "Jan 25", value: 42000 }, { day: "Jan 26", value: 39000 }, { day: "Jan 27", value: 35000 },
   { day: "Jan 28", value: 31000 }, { day: "Jan 29", value: 36000 }, { day: "Jan 30", value: 40000 },
-];
-
-const ctrData = [
-  { week: "Week 1", facebook: 4.2, instagram: 3.8, youtube: 2.1 },
-  { week: "Week 2", facebook: 4.8, instagram: 4.1, youtube: 2.4 },
-  { week: "Week 3", facebook: 5.2, instagram: 4.6, youtube: 2.8 },
-  { week: "Week 4", facebook: 5.8, instagram: 5.1, youtube: 3.2 },
 ];
 
 const topCampaigns = [
@@ -89,12 +83,7 @@ const AnalyticsPage = () => {
   const [connectModalOpen, setConnectModalOpen] = useState(false);
   const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState([
-    { id: 1, message: "Norvalis Campaign CTR dropped below 2%", time: "2 hours ago", read: false },
-    { id: 2, message: "Haldwin Feed spend limit at 85%", time: "5 hours ago", read: false },
-    { id: 3, message: "Quenra Pre-roll has exited learning phase", time: "1 day ago", read: false },
-    { id: 4, message: "Brevik Stories conversion rate improved +12%", time: "2 days ago", read: true },
-  ]);
+  const [notifications, setNotifications] = useState(initialNotifications);
   const unreadCount = notifications.filter(n => !n.read).length;
   const handleMarkAllRead = () => {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
