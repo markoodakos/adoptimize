@@ -107,9 +107,9 @@ const LoginPage = () => {
           </div>
 
           {/* Forgot password */}
-          <a href="/forgot-password" className="text-sm text-primary hover:underline self-end -mt-2">
+          <Link to="/forgot-password" className="text-sm text-primary hover:underline self-end -mt-2">
             Forgot password?
-          </a>
+          </Link>
         </div>
 
         {/* Error */}

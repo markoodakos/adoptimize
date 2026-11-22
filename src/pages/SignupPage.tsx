@@ -164,8 +164,8 @@ const SignupPage = () => {
               </button>
             )}
           </p>
-          <a
-            href="/login"
+          <Link
+            to="/login"
             style={{
               color: "rgba(252,252,252,0.5)",
               fontSize: "14px",
@@ -174,7 +174,7 @@ const SignupPage = () => {
             }}
           >
             ← Back to Sign In
-          </a>
+          </Link>
         </div>
       ) : (
         <>

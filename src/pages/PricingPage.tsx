@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { Link } from "react-router"
 import { Check, X, ChevronDown, ChevronUp } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import SupportModal from "@/components/layout/SupportModal"
@@ -127,15 +128,15 @@ const PricingPage = () => {
         {/* ── SECTION 1 — HEADER ── */}
         <nav className="flex items-center justify-between mb-16">
           <img src={logoDark} alt="AdOptimize" className="h-8" />
-          <a
-            href="/dashboard"
+          <Link
+            to="/dashboard"
             className="text-sm transition-colors"
             style={{ color: "rgba(255,255,255,0.6)" }}
             onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
             onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.6)")}
           >
             ← Back to dashboard
-          </a>
+          </Link>
         </nav>
 
         <div className="text-center mb-16">
@@ -286,8 +287,8 @@ const PricingPage = () => {
                   {plan.cta}
                 </button>
               ) : (
-                <a
-                  href={plan.ctaHref!}
+                <Link
+                  to={plan.ctaHref!}
                   className="w-full py-2.5 rounded-lg text-sm font-semibold mb-6 transition-opacity hover:opacity-90 text-center block"
                   style={
                     plan.highlighted
@@ -300,7 +301,7 @@ const PricingPage = () => {
                   }
                 >
                   {plan.cta}
-                </a>
+                </Link>
               )}
 
               {/* Features list */}
@@ -438,13 +439,13 @@ const PricingPage = () => {
           >
             Built for agencies managing Facebook, Instagram and YouTube ads.
           </p>
-          <a
-            href="/signup"
+          <Link
+            to="/signup"
             className="inline-block px-8 py-3 rounded-lg text-sm font-semibold transition-opacity hover:opacity-90"
             style={{ background: "#ECFBA9", color: "#060606" }}
           >
             Get Started Free
-          </a>
+          </Link>
         </div>
       </div>
 
