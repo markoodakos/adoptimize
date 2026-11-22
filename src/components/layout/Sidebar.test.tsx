@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router";
 import Sidebar from "./Sidebar";
 import StatCards from "@/components/dashboard/StatCards";
 import { noSession, profilesQuery, subscription, userSession } from "@/test/supabaseMock";

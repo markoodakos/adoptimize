@@ -9,7 +9,7 @@ import CtaBanner from "@/components/landing/CtaBanner"
 import Footer from "@/components/landing/Footer"
 import SupportModal from "@/components/layout/SupportModal"
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router"
 import { supabase } from "@/integrations/supabase/client"
 
 const Landing = () => {

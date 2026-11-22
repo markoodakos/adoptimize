@@ -1,5 +1,5 @@
 import { Linkedin, Github } from "lucide-react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router"
 import logoDark from "@/assets/brand/adoptimize_logo_dark.svg"
 
 interface FooterProps {

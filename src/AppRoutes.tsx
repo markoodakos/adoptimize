@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router";
 import DashboardLayout from "./pages/DashboardLayout";
 import Landing from "@/pages/Landing";
 import PricingPage from "@/pages/PricingPage";

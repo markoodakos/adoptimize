@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router";
 import AppRoutes from "./AppRoutes";
 import { saveOAuthReturn } from "@/lib/returnTo";
 
