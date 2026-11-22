@@ -2,6 +2,7 @@ import js from '@eslint/js'
 import prettier from 'eslint-config-prettier'
 import pluginReact from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
@@ -78,6 +79,24 @@ export default defineConfig([
       // TS handles props
       'react/prop-types': 'off',
     },
+  },
+
+  // Vendored shadcn/ui code is kept as generated; these hooks rules flag
+  // upstream patterns (setState in effects, Math.random skeleton widths).
+  {
+    files: ['src/components/ui/**/*.tsx', 'src/hooks/use-mobile.tsx'],
+    rules: {
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/purity': 'off',
+    },
+  },
+
+  // Fast Refresh: component files should only export components.
+  {
+    files: ['src/**/*.tsx'],
+    // shadcn/ui files export variant helpers (buttonVariants etc.) next to components.
+    ignores: ['src/components/ui/**'],
+    ...reactRefresh.configs.vite,
   },
 
   // =================================================
