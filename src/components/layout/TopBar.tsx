@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Search, Bell, Sun, Moon, Menu, HelpCircle, Info } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -16,13 +16,8 @@ interface TopBarProps {
 }
 
 const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0, onBellClick, onConnectClick, onSupportClick, currentRoute = "/dashboard" }: TopBarProps) => {
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(() => localStorage.getItem("adoptimize-theme") === "dark");
   const [searchTooltip, setSearchTooltip] = useState(false);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("adoptimize-theme");
-    setIsDark(stored === "dark");
-  }, []);
 
   const toggleTheme = () => {
     const next = !isDark;

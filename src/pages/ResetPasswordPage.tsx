@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Eye, EyeOff } from "lucide-react";
@@ -23,7 +23,7 @@ const inputClass =
 const ResetPasswordPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [status, setStatus] = useState<LinkStatus>("checking");
+  const [status, setStatus] = useState<LinkStatus>(() => (hashHasError() ? "invalid" : "checking"));
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -31,10 +31,8 @@ const ResetPasswordPage = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (hashHasError()) {
-      setStatus("invalid");
-      return;
-    }
+    // An error hash already set the status to "invalid" on first render.
+    if (hashHasError()) return;
 
     let cancelled = false;
     const { data } = supabase.auth.onAuthStateChange((event) => {

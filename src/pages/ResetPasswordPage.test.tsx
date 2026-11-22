@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import ResetPasswordPage from "./ResetPasswordPage";
 
 // Use Vitest's injected globals. Importing from "vitest" evaluates a second copy in this setup.

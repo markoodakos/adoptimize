@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Eye, EyeOff } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
@@ -107,9 +107,9 @@ const LoginPage = () => {
           </div>
 
           {/* Forgot password */}
-          <a href="/forgot-password" className="text-sm text-primary hover:underline self-end -mt-2">
+          <Link to="/forgot-password" className="text-sm text-primary hover:underline self-end -mt-2">
             Forgot password?
-          </a>
+          </Link>
         </div>
 
         {/* Error */}

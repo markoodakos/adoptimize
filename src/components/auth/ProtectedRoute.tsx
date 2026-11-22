@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import { useSession } from "@/hooks/useSession";
 import { clearOAuthReturn, peekOAuthReturn, signInPath } from "@/lib/returnTo";
 
@@ -21,6 +21,7 @@ const ProtectedRoute = ({
   useEffect(() => {
     if (!session || !returnTo) return;
     clearOAuthReturn();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot consume of the saved OAuth return path, runs once after sign-in
     setReturnTo(null);
     if (returnTo !== location.pathname) navigate(returnTo, { replace: true });
   }, [session, returnTo, location.pathname, navigate]);

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import LoginPage from "./LoginPage";
 import { noSession, userSession } from "@/test/supabaseMock";
 import { peekOAuthReturn, saveOAuthReturn } from "@/lib/returnTo";

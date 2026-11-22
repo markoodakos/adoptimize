@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router"
 import { Menu, X } from "lucide-react"
 import { supabase } from "@/integrations/supabase/client"
 import logoDark from "@/assets/brand/adoptimize_logo_dark.svg"

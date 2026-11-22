@@ -3,7 +3,7 @@ import { LayoutDashboard, CreditCard, Megaphone, BarChart2, Tag, Settings, X, Lo
 import logoLight from "@/assets/brand/adoptimize_logo_light.svg";
 import logoDark from "@/assets/brand/adoptimize_logo_dark.svg";
 import { supabase } from "@/integrations/supabase/client";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { signInPath } from "@/lib/returnTo";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
