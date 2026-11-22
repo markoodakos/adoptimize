@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, Mail } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { safeNext, saveOAuthReturn, signInPath } from "@/lib/returnTo";
 
 const getStrength = (pwd: string) => {
   if (pwd.length === 0) return 0;
@@ -29,13 +30,15 @@ const strengthColors: Record<number, string> = {
 
 const SignupPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = safeNext(searchParams.get("next"));
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     supabase.auth.getSession().then(
       ({ data: { session } }) => {
         if (session) {
-          navigate("/dashboard", { replace: true });
+          navigate(next, { replace: true });
         } else {
           setChecking(false);
         }
@@ -85,6 +88,8 @@ const SignupPage = () => {
   };
 
   const handleGoogle = async () => {
+    // redirectTo stays /dashboard; ProtectedRoute forwards to the saved page.
+    saveOAuthReturn(next);
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -299,7 +304,7 @@ const SignupPage = () => {
           {/* Sign in link */}
           <p className="mt-8 text-center text-sm text-muted-foreground">
             Already have an account?{" "}
-            <Link to="/login" className="text-primary font-medium hover:underline">
+            <Link to={signInPath(next)} className="text-primary font-medium hover:underline">
               Sign in
             </Link>
           </p>

@@ -5,6 +5,7 @@ import logoDark from "@/assets/brand/adoptimize_logo_dark.svg";
 import { supabase } from "@/integrations/supabase/client";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { signInPath } from "@/lib/returnTo";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 interface SidebarProps {
@@ -14,7 +15,7 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
-  const { profile, getInitials } = useAuth();
+  const { profile, loading, isGuest, getInitials } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const showConnectBtn = location.pathname !== "/settings";
@@ -135,6 +136,18 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
 
         {/* User block */}
         <div className="mt-auto flex items-center justify-between pt-6">
+          {loading ? null : isGuest ? (
+            <>
+              <span className="text-sm font-medium text-[hsl(var(--color-teal))] dark:text-white">Guest</span>
+              <button
+                onClick={() => navigate(signInPath(location.pathname))}
+                className="bg-[hsl(var(--color-teal))] text-[hsl(var(--color-lime))] dark:bg-[hsl(var(--color-lime))] dark:text-[hsl(var(--color-teal))] rounded-lg px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity"
+              >
+                Sign in
+              </button>
+            </>
+          ) : (
+          <>
           <div className="flex items-center gap-2">
             {/* Avatar */}
             <Avatar className="w-8 h-8">
@@ -158,10 +171,13 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
           {/* Sign out button */}
           <button
             onClick={handleSignOut}
+            aria-label="Sign out"
             className="text-[hsl(var(--color-teal))]/60 dark:text-white/60 hover:text-destructive dark:hover:text-destructive transition-colors flex-shrink-0"
           >
             <LogOut size={16} />
           </button>
+          </>
+          )}
         </div>
       </aside>
     </>

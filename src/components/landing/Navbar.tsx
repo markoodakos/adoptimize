@@ -110,6 +110,13 @@ const Navbar = ({ onContactClick }: NavbarProps) => {
             ) : (
               <>
                 <button
+                  onClick={() => navigate("/dashboard")}
+                  className="px-2 py-2 text-sm font-medium transition-colors"
+                  style={{ color: "#ECFBA9" }}
+                >
+                  View demo
+                </button>
+                <button
                   onClick={() => navigate("/login")}
                   onMouseEnter={() => setSignInHovered(true)}
                   onMouseLeave={() => setSignInHovered(false)}
@@ -215,6 +222,25 @@ const Navbar = ({ onContactClick }: NavbarProps) => {
                 </button>
               ) : (
                 <>
+                  <button
+                    onClick={() => {
+                      setMobileOpen(false)
+                      navigate("/dashboard")
+                    }}
+                    style={{
+                      width: "100%",
+                      padding: "14px 24px",
+                      borderRadius: "8px",
+                      color: "#ECFBA9",
+                      background: "transparent",
+                      border: "none",
+                      fontSize: "16px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    View demo
+                  </button>
                   <button
                     onClick={() => {
                       setMobileOpen(false)

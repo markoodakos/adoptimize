@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { supabase } from "@/integrations/supabase/client"
+import { useSession } from "@/hooks/useSession"
 
 interface Profile {
   id: string
@@ -8,47 +9,30 @@ interface Profile {
   email: string | null
 }
 
+// Session state plus the signed-in user's profile row. Guests never query profiles.
 export const useAuth = () => {
+  const { session, loading: sessionLoading, isGuest } = useSession()
+  const userId = session?.user?.id ?? null
   const [profile, setProfile] = useState<Profile | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [profileFor, setProfileFor] = useState<string | null>(null)
 
   useEffect(() => {
-    const getProfile = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-
-      if (!session?.user) {
-        setLoading(false)
-        return
-      }
-
-      const { data } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", session.user.id)
-        .maybeSingle()
-
-      setProfile(data)
-      setLoading(false)
-    }
-
-    getProfile()
-
-    const { data: { subscription } } =
-      supabase.auth.onAuthStateChange(async (_event, session) => {
-        if (!session?.user) {
-          setProfile(null)
-          return
-        }
-        const { data } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", session.user.id)
-          .maybeSingle()
+    if (!userId) return
+    let active = true
+    supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!active) return
         setProfile(data)
+        setProfileFor(userId)
       })
-
-    return () => subscription.unsubscribe()
-  }, [])
+    return () => {
+      active = false
+    }
+  }, [userId])
 
   const getInitials = (name: string | null): string => {
     if (!name) return "?"
@@ -60,5 +44,10 @@ export const useAuth = () => {
       .slice(0, 2)
   }
 
-  return { profile, loading, getInitials }
+  return {
+    profile: userId && profileFor === userId ? profile : null,
+    loading: sessionLoading || (userId !== null && profileFor !== userId),
+    isGuest,
+    getInitials,
+  }
 }

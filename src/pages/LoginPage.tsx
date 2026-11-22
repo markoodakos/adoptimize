@@ -1,18 +1,21 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { clearOAuthReturn, safeNext, saveOAuthReturn, signInPath } from "@/lib/returnTo";
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = safeNext(searchParams.get("next"));
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     supabase.auth.getSession().then(
       ({ data: { session } }) => {
         if (session) {
-          navigate("/dashboard", { replace: true });
+          navigate(next, { replace: true });
         } else {
           setChecking(false);
         }
@@ -39,12 +42,16 @@ const LoginPage = () => {
     if (error) {
       setError(error.message);
     } else {
-      navigate("/dashboard");
+      clearOAuthReturn();
+      navigate(next);
     }
     setLoading(false);
   };
 
   const handleGoogle = async () => {
+    // redirectTo stays /dashboard (on the Supabase allow-list); ProtectedRoute
+    // then forwards to the saved page.
+    saveOAuthReturn(next);
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -145,7 +152,7 @@ const LoginPage = () => {
       {/* Signup link */}
       <p className="mt-8 text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
-        <Link to="/signup" className="text-primary font-medium hover:underline">
+        <Link to={signInPath(next, "/signup")} className="text-primary font-medium hover:underline">
           Sign up
         </Link>
       </p>

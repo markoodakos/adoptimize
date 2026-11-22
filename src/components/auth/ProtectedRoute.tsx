@@ -1,27 +1,35 @@
 import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useSession } from "@/hooks/useSession";
+import { clearOAuthReturn, peekOAuthReturn, signInPath } from "@/lib/returnTo";
 
 const ProtectedRoute = ({
   children,
+  allowGuest = false,
 }: {
   children: React.ReactNode;
+  // Guests (no session) may view this page with demo data.
+  allowGuest?: boolean;
 }) => {
-  const [session, setSession] = useState<any | undefined>(undefined);
+  const { session, loading } = useSession();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [returnTo, setReturnTo] = useState(() => peekOAuthReturn());
 
+  // After Google sign-in the user lands on /dashboard; send them back to the
+  // page they started from, once.
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-    });
-    const { data: { subscription } } =
-      supabase.auth.onAuthStateChange((_event, session) => {
-        setSession(session);
-      });
-    return () => subscription.unsubscribe();
-  }, []);
+    if (!session || !returnTo) return;
+    clearOAuthReturn();
+    setReturnTo(null);
+    if (returnTo !== location.pathname) navigate(returnTo, { replace: true });
+  }, [session, returnTo, location.pathname, navigate]);
 
-  if (session === undefined) return null;
-  if (!session) return <Navigate to="/login" replace />;
+  if (loading) return null;
+  if (!session) {
+    return allowGuest ? <>{children}</> : <Navigate to={signInPath(location.pathname)} replace />;
+  }
+  if (returnTo && returnTo !== location.pathname) return null;
   return <>{children}</>;
 };
 
