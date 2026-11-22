@@ -1,14 +1,27 @@
 import { useRef, useState } from "react";
+import { useLocation } from "react-router";
 import { Facebook, Instagram, Youtube, Loader2, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { accounts, type Account } from "@/data/mockData";
 import { useSession } from "@/hooks/useSession";
-import GuestAnalyzeDialog, { GUEST_ANALYZE_RETURN_HERE } from "@/components/dashboard/GuestAnalyzeDialog";
+import {
+  ctrPercent,
+  formatSpend,
+  loadEdits,
+  storeEdits,
+  validateMetrics,
+  type DemoMetrics,
+  type SavedEdits,
+} from "@/lib/demoMetrics";
+import GuestAnalyzeDialog from "@/components/dashboard/GuestAnalyzeDialog";
+import AnalyzeMetricsDialog from "@/components/dashboard/AnalyzeMetricsDialog";
 
 interface AdAccountsTableProps {
   searchQuery: string;
   onConnectClick?: () => void;
+  // The /ad-accounts page has its own heading, so it hides this one.
+  hideHeader?: boolean;
 }
 
 const platformIcon = (platform: Account["platform"]) => {
@@ -70,13 +83,17 @@ function quotaMessage(body: Record<string, unknown> | null): string {
   return "Analysis limit reached. Try again later.";
 }
 
-const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) => {
+const AdAccountsTable = ({ searchQuery, onConnectClick, hideHeader = false }: AdAccountsTableProps) => {
   const [analyzingId, setAnalyzingId] = useState<number | null>(null);
   const [modal, setModal] = useState<{ accountName: string; content: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const analyzeInFlight = useRef(false);
   const { loading: sessionLoading, isGuest } = useSession();
   const [guestPromptOpen, setGuestPromptOpen] = useState(false);
+  const [editingAccount, setEditingAccount] = useState<Account | null>(null);
+  // Edited demo metrics per account id, kept in this tab's sessionStorage.
+  const [edits, setEdits] = useState<SavedEdits>(loadEdits);
+  const { pathname } = useLocation();
 
   const { toast } = useToast();
 
@@ -97,20 +114,35 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
   };
 
 
-  const handleAnalyze = async (account: { id: number; account: string; platform: string; spend: string }) => {
-    // Guests get a sign-in prompt; nothing below (Supabase or the edge function) runs.
+  const handleEdit = (accountId: number, metrics: DemoMetrics | null) => {
+    const next = { ...edits };
+    if (metrics) next[accountId] = metrics;
+    else delete next[accountId];
+    setEdits(next);
+    storeEdits(next);
+  };
+
+  const handleRun = (account: Account, metrics: DemoMetrics) => {
     if (sessionLoading) return;
+    setEditingAccount(null);
+    // Guests get a sign-in prompt; their edits are already saved for this tab.
     if (isGuest) {
       setGuestPromptOpen(true);
       return;
     }
+    void handleAnalyze(account, metrics);
+  };
+
+  const handleAnalyze = async (account: Account, metrics: DemoMetrics) => {
+    // Nothing below (Supabase or the edge function) runs for a guest.
+    if (sessionLoading || isGuest) return;
     if (analyzeInFlight.current) return;
     analyzeInFlight.current = true;
     setAnalyzingId(account.id);
 
     try {
-      const spendNumber = Number(account.spend.replace(/[$,]/g, ""));
-      if (!Number.isFinite(spendNumber) || spendNumber < 0) {
+      const checked = validateMetrics(metrics);
+      if (!checked.ok) {
         toast({ title: "Analysis failed", description: "Please try again.", variant: "destructive" });
         return;
       }
@@ -138,10 +170,10 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
         body: {
           accountName: account.account,
           platform: account.platform,
-          spend: spendNumber,
-          impressions: 80000,
-          clicks: 1200,
-          conversions: 45,
+          spend: checked.metrics.spend,
+          impressions: checked.metrics.impressions,
+          clicks: checked.metrics.clicks,
+          conversions: checked.metrics.conversions,
         },
       });
 
@@ -184,12 +216,12 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
   return (
     <div>
       {/* Section Header */}
-      <div className="flex justify-between items-center mb-4">
+      {!hideHeader && <div className="flex justify-between items-center mb-4">
         <h2 className="font-bold text-lg text-neutral-900 dark:text-neutral-100">Ad Accounts</h2>
         <button onClick={onConnectClick} className="bg-[hsl(var(--color-teal))] text-[hsl(var(--color-lime))] rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer">
           + Connect Account
         </button>
-      </div>
+      </div>}
 
       {/* Table Card */}
       <div className="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-100 dark:border-neutral-800 w-full overflow-hidden">
@@ -228,14 +260,21 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
                       <span className="text-sm font-medium text-neutral-900 dark:text-neutral-100">{account.platform}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-300">{account.account}</td>
+                  <td className="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-300">
+                    <span>{account.account}</span>
+                    {edits[account.id] && (
+                      <span className="ml-2 rounded-[var(--radius-pill)] bg-[hsl(var(--color-teal))]/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[hsl(var(--color-teal))] dark:bg-[hsl(var(--color-lime))]/15 dark:text-[hsl(var(--color-lime))]">
+                        Edited
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-300">{account.campaigns}</td>
-                  <td className="px-4 py-3 text-sm font-medium text-neutral-900 dark:text-neutral-100">{account.spend}</td>
-                  <td className="px-4 py-3 text-sm">{ctrPill(account.ctr)}</td>
+                  <td className="px-4 py-3 text-sm font-medium text-neutral-900 dark:text-neutral-100">{formatSpend(account.spend)}</td>
+                  <td className="px-4 py-3 text-sm">{ctrPill(ctrPercent(account))}</td>
                   <td className="px-4 py-3 text-sm">{statusPill(account.status)}</td>
                   <td className="px-4 py-3 text-sm min-w-[100px]">
                     <button
-                      onClick={() => handleAnalyze(account)}
+                      onClick={() => setEditingAccount(account)}
                       disabled={analyzingId !== null}
                       className="border border-[hsl(var(--color-teal))] text-[hsl(var(--color-teal))] hover:bg-[hsl(var(--color-teal))] hover:text-[hsl(var(--color-lime))] rounded-lg px-3 py-1 text-xs font-medium transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 min-w-[90px] justify-center"
                     >
@@ -257,12 +296,17 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
         </div>
       </div>
 
-      <GuestAnalyzeDialog
-        open={guestPromptOpen}
-        onOpenChange={setGuestPromptOpen}
-        next="/dashboard"
-        description={GUEST_ANALYZE_RETURN_HERE}
+      <AnalyzeMetricsDialog
+        account={editingAccount}
+        savedMetrics={editingAccount ? edits[editingAccount.id] ?? null : null}
+        runDisabled={sessionLoading}
+        onClose={() => setEditingAccount(null)}
+        onEdit={handleEdit}
+        onRun={handleRun}
       />
+
+      {/* Sign-in returns to this page; saved edits are restored from sessionStorage. */}
+      <GuestAnalyzeDialog open={guestPromptOpen} onOpenChange={setGuestPromptOpen} next={pathname} />
 
       {/* Modal */}
       {modal && (

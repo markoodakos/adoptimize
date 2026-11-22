@@ -34,9 +34,12 @@ recommendations for every ad account.
 - **Guest Demo** — "View demo" on the landing page opens
   the dashboard, ad accounts, campaigns and analytics
   without an account (demo data); AI analysis needs sign-in
-- **AI-Powered Analysis** — Click "Analyze" on any 
-  ad account to receive instant GPT-powered 
-  recommendations prioritized by impact
+- **Try-it AI Analysis** — Click "Analyze" on any ad
+  account (Overview or Ad Accounts page) to open its demo
+  numbers (spend, impressions, clicks, conversions), edit
+  them, and run a real GPT analysis on the edited numbers.
+  Running it needs sign-in and counts toward the daily
+  limits; edits stay in the browser tab and are never saved
 - **Multi-Platform Dashboard** — Facebook, Instagram 
   and YouTube ad accounts in one unified view (demo data)
 - **Analytics** — Impressions, CTR, conversions and
@@ -173,10 +176,18 @@ dashboard are demo data in the front-end code, not database rows.
 
 ## 🤖 AI Analysis Flow
 ```
-User clicks "Analyze" button
+User clicks "Analyze" on an ad account
          │
          ▼
-Frontend sends POST request to
+Dialog shows the account's demo numbers;
+user may edit spend, impressions, clicks,
+conversions (checked in the browser:
+clicks ≤ impressions, conversions ≤ clicks)
+and clicks "Run analysis"
+         │
+         ▼
+Guest → sign-in prompt, no request sent
+Signed in → frontend sends POST request to
 Supabase Edge Function with:
   - accountName
   - platform  
@@ -210,8 +221,14 @@ Logged-in users visiting /, /login or /signup
 → Auto-redirected to /dashboard (or to ?next=)
 
 Logged-out users on demo routes
-→ See demo data as "Guest"; Analyze opens a
-  sign-in prompt and never calls the edge function
+→ See demo data as "Guest"; they can edit the
+  demo numbers in the Analyze dialog, but
+  "Run analysis" opens a sign-in prompt and never
+  calls the edge function. Edits are kept in this
+  tab's sessionStorage, so after sign-in they are
+  back on the same page with their edits (not after
+  an email-signup confirmation, which opens a new
+  tab). The analysis does not start on its own.
 
 Logged-out users visiting /settings
 → Redirected to /login?next=/settings
@@ -229,7 +246,8 @@ After sign-in (email or Google)
 - Dashboard, campaigns, analytics and notification figures are demo data.
 - Auth is real (Supabase). AI analysis is real (OpenAI `gpt-5-mini` via the
   `analyze-ad-account` edge function) and rate limited; the metrics sent for analysis
-  come from the demo accounts.
+  are the demo account's numbers, or the visitor's edits of them. Edits live only in
+  the browser tab (sessionStorage); nothing is saved to Supabase.
 
 ---
 
