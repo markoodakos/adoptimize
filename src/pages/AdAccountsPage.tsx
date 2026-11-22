@@ -8,6 +8,7 @@ import { Globe, Camera, Play, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { accounts, initialNotifications } from "@/data/mockData";
 import { useSession } from "@/hooks/useSession";
+import { ctrPercent, formatSpend } from "@/lib/demoMetrics";
 import GuestAnalyzeDialog, { GUEST_ANALYZE_GO_TO_OVERVIEW } from "@/components/dashboard/GuestAnalyzeDialog";
 
 const AdAccountsPage = () => {
@@ -67,6 +68,7 @@ const AdAccountsPage = () => {
                 </thead>
                 <tbody>
                   {accounts.map((account, index) => {
+                    const ctr = ctrPercent(account);
                     const Icon = account.platform === "Facebook" ? Globe : account.platform === "Instagram" ? Camera : Play;
 
                     return (
@@ -81,16 +83,16 @@ const AdAccountsPage = () => {
                         </td>
                         <td className="px-4 py-3 text-foreground">{account.account}</td>
                         <td className="px-4 py-3 text-muted-foreground">{account.campaigns}</td>
-                        <td className="px-4 py-3 text-foreground font-medium">{account.spend}</td>
+                        <td className="px-4 py-3 text-foreground font-medium">{formatSpend(account.spend)}</td>
                         <td className="px-4 py-3">
                           <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${
-                            account.ctr > 3
+                            ctr > 3
                               ? "bg-success/15 text-success"
-                              : account.ctr >= 1
+                              : ctr >= 1
                                 ? "bg-warning/15 text-warning"
                                 : "bg-destructive/15 text-destructive"
                           }`}>
-                            {account.ctr}%
+                            {ctr}%
                           </span>
                         </td>
                         <td className="px-4 py-3">

@@ -5,17 +5,20 @@ export interface Account {
   platform: "Facebook" | "Instagram" | "YouTube";
   account: string;
   campaigns: number;
-  spend: string;
-  ctr: number;
+  // Demo metrics. CTR is derived from clicks / impressions (see ctrPercent).
+  spend: number;
+  impressions: number;
+  clicks: number;
+  conversions: number;
   status: "Active" | "Paused";
 }
 
 export const accounts: Account[] = [
-  { id: 1, platform: "Facebook", account: "Norvalis Campaign", campaigns: 8, spend: "$4,200", ctr: 4.2, status: "Active" },
-  { id: 2, platform: "Instagram", account: "Brevik Stories", campaigns: 5, spend: "$3,100", ctr: 3.1, status: "Active" },
-  { id: 3, platform: "YouTube", account: "Quenra Pre-roll", campaigns: 3, spend: "$2,800", ctr: 1.8, status: "Paused" },
-  { id: 4, platform: "Facebook", account: "Haldwin Feed", campaigns: 6, spend: "$1,500", ctr: 2.7, status: "Active" },
-  { id: 5, platform: "Instagram", account: "Pellmoor", campaigns: 4, spend: "$900", ctr: 0.9, status: "Paused" },
+  { id: 1, platform: "Facebook", account: "Norvalis Campaign", campaigns: 8, spend: 4200, impressions: 100_000, clicks: 4_200, conversions: 168, status: "Active" },
+  { id: 2, platform: "Instagram", account: "Brevik Stories", campaigns: 5, spend: 3100, impressions: 120_000, clicks: 3_720, conversions: 112, status: "Active" },
+  { id: 3, platform: "YouTube", account: "Quenra Pre-roll", campaigns: 3, spend: 2800, impressions: 250_000, clicks: 4_500, conversions: 54, status: "Paused" },
+  { id: 4, platform: "Facebook", account: "Haldwin Feed", campaigns: 6, spend: 1500, impressions: 60_000, clicks: 1_620, conversions: 49, status: "Active" },
+  { id: 5, platform: "Instagram", account: "Pellmoor", campaigns: 4, spend: 900, impressions: 80_000, clicks: 720, conversions: 9, status: "Paused" },
 ];
 
 export const initialNotifications = [

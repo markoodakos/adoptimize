@@ -111,9 +111,9 @@ describe("AdAccountsTable analyze", () => {
         accountName: "Norvalis Campaign",
         platform: "Facebook",
         spend: 4200,
-        impressions: 80000,
-        clicks: 1200,
-        conversions: 45,
+        impressions: 100_000,
+        clicks: 4_200,
+        conversions: 168,
       },
     });
     expect(fetchSpy).not.toHaveBeenCalled();

@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { accounts, type Account } from "@/data/mockData";
 import { useSession } from "@/hooks/useSession";
+import { ctrPercent, formatSpend } from "@/lib/demoMetrics";
 import GuestAnalyzeDialog, { GUEST_ANALYZE_RETURN_HERE } from "@/components/dashboard/GuestAnalyzeDialog";
 
 interface AdAccountsTableProps {
@@ -97,7 +98,7 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
   };
 
 
-  const handleAnalyze = async (account: { id: number; account: string; platform: string; spend: string }) => {
+  const handleAnalyze = async (account: Account) => {
     // Guests get a sign-in prompt; nothing below (Supabase or the edge function) runs.
     if (sessionLoading) return;
     if (isGuest) {
@@ -109,12 +110,6 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
     setAnalyzingId(account.id);
 
     try {
-      const spendNumber = Number(account.spend.replace(/[$,]/g, ""));
-      if (!Number.isFinite(spendNumber) || spendNumber < 0) {
-        toast({ title: "Analysis failed", description: "Please try again.", variant: "destructive" });
-        return;
-      }
-
       const { data: initialSession } = await supabase.auth.getSession();
       const hadSession = Boolean(initialSession.session?.access_token);
       const { data: userData, error: userError } = await supabase.auth.getUser();
@@ -138,10 +133,10 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
         body: {
           accountName: account.account,
           platform: account.platform,
-          spend: spendNumber,
-          impressions: 80000,
-          clicks: 1200,
-          conversions: 45,
+          spend: account.spend,
+          impressions: account.impressions,
+          clicks: account.clicks,
+          conversions: account.conversions,
         },
       });
 
@@ -230,8 +225,8 @@ const AdAccountsTable = ({ searchQuery, onConnectClick }: AdAccountsTableProps) 
                   </td>
                   <td className="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-300">{account.account}</td>
                   <td className="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-300">{account.campaigns}</td>
-                  <td className="px-4 py-3 text-sm font-medium text-neutral-900 dark:text-neutral-100">{account.spend}</td>
-                  <td className="px-4 py-3 text-sm">{ctrPill(account.ctr)}</td>
+                  <td className="px-4 py-3 text-sm font-medium text-neutral-900 dark:text-neutral-100">{formatSpend(account.spend)}</td>
+                  <td className="px-4 py-3 text-sm">{ctrPill(ctrPercent(account))}</td>
                   <td className="px-4 py-3 text-sm">{statusPill(account.status)}</td>
                   <td className="px-4 py-3 text-sm min-w-[100px]">
                     <button
