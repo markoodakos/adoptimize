@@ -66,6 +66,17 @@ describe("AppRoutes", () => {
     expect(screen.getByTestId("location").textContent).toBe(path);
   });
 
+  it.each([
+    ["signed out", signedOut],
+    ["signed in", signedIn],
+  ])("shows the privacy page at /privacy when %s", async (_label, setSession) => {
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    setSession();
+    renderAt("/privacy");
+    expect(await screen.findByRole("heading", { level: 1, name: "Privacy Policy" })).toBeTruthy();
+    expect(screen.getByTestId("location").textContent).toBe("/privacy");
+  });
+
   it("sends a guest from /settings to sign in with a return path", async () => {
     signedOut();
     renderAt("/settings");

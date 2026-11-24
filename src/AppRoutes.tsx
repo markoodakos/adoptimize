@@ -6,6 +6,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 // Landing ships in the main bundle; every other page loads on first visit.
 const DashboardLayout = lazy(() => import("./pages/DashboardLayout"));
 const PricingPage = lazy(() => import("@/pages/PricingPage"));
+const PrivacyPage = lazy(() => import("@/pages/PrivacyPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const SignupPage = lazy(() => import("./pages/SignupPage"));
 const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
@@ -26,6 +27,7 @@ const AppRoutes = () => (
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/pricing" element={<PricingPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/dashboard" element={<ProtectedRoute allowGuest><DashboardLayout /></ProtectedRoute>} />
       <Route path="/ad-accounts" element={<ProtectedRoute allowGuest><AdAccountsPage /></ProtectedRoute>} />
       <Route path="/campaigns" element={<ProtectedRoute allowGuest><CampaignsPage /></ProtectedRoute>} />
