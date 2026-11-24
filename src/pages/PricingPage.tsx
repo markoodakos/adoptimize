@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { Link } from "react-router"
 import { Check, X, ChevronDown, ChevronUp } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
+import { useSession } from "@/hooks/useSession"
 import SupportModal from "@/components/layout/SupportModal"
 import logoDark from "@/assets/brand/adoptimize_logo_dark.svg"
 
@@ -119,7 +119,7 @@ const PricingPage = () => {
   const [annual, setAnnual] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [supportOpen, setSupportOpen] = useState(false)
-  const { toast } = useToast()
+  const { session, loading } = useSession()
 
   return (
     <div className="min-h-screen" style={{ background: "#0a1a1a" }}>
@@ -127,16 +127,23 @@ const PricingPage = () => {
 
         {/* ── SECTION 1 — HEADER ── */}
         <nav className="flex items-center justify-between mb-16">
-          <img src={logoDark} alt="AdOptimize" className="h-8" />
-          <Link
-            to="/dashboard"
-            className="text-sm transition-colors"
-            style={{ color: "rgba(255,255,255,0.6)" }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.6)")}
-          >
-            ← Back to dashboard
+          <Link to="/" aria-label="AdOptimize home">
+            <img src={logoDark} alt="AdOptimize" className="h-8" />
           </Link>
+          {/* No link until the session is known, so it never flips; the min-height keeps the header steady. */}
+          <div className="min-h-5">
+            {!loading && (
+              <Link
+                to={session ? "/dashboard" : "/"}
+                className="text-sm transition-colors"
+                style={{ color: "rgba(255,255,255,0.6)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.6)")}
+              >
+                {session ? "← Back to dashboard" : "← Back to home"}
+              </Link>
+            )}
+          </div>
         </nav>
 
         <div className="text-center mb-16">

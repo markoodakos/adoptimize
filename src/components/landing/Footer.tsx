@@ -11,7 +11,7 @@ const columns = [
     heading: "PRODUCT",
     links: [
       { label: "Dashboard", href: "/dashboard" },
-      { label: "Pricing", href: "/pricing" },
+      { label: "Pricing", href: null, scrollTo: "pricing" },
       { label: "Features", href: null, scrollTo: "features" },
       { label: "Analytics", href: "/analytics" },
     ],

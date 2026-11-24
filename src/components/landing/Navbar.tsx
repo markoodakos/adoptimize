@@ -43,13 +43,7 @@ const Navbar = ({ onContactClick }: NavbarProps) => {
   const navLinks = [
     { label: "Home", action: () => scrollTo("hero") },
     { label: "About", action: () => scrollTo("about") },
-    {
-      label: "Pricing",
-      action: () => {
-        setMobileOpen(false)
-        navigate("/pricing")
-      },
-    },
+    { label: "Pricing", action: () => scrollTo("pricing") },
     {
       label: "Contact",
       action: () => {
