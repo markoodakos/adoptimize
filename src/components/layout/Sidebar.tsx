@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LayoutDashboard, CreditCard, Megaphone, BarChart2, Tag, Settings, X, LogOut } from "lucide-react";
+import { LayoutDashboard, CreditCard, Megaphone, BarChart2, Tag, Settings, X, LogOut, LogIn, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import logoLight from "@/assets/brand/adoptimize_logo_light.svg";
 import logoDark from "@/assets/brand/adoptimize_logo_dark.svg";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,6 +7,18 @@ import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { signInPath } from "@/lib/returnTo";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
+// Desktop only: whether the sidebar is collapsed to icons. Listed on /privacy (section 7).
+const COLLAPSED_KEY = "adoptimize-sidebar-collapsed";
+
+const readCollapsed = () => {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 interface SidebarProps {
   isOpen: boolean;
@@ -22,6 +34,21 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
   const [isDark, setIsDark] = useState(
     () => document.documentElement.classList.contains("dark")
   );
+  // Each page mounts its own Sidebar, so the stored value is read once per page.
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  // Classes that apply only on desktop while collapsed; the mobile drawer always shows labels.
+  const whenCollapsed = (classes: string) => (collapsed ? classes : "");
+
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try {
+      if (next) localStorage.setItem(COLLAPSED_KEY, "1");
+      else localStorage.removeItem(COLLAPSED_KEY);
+    } catch {
+      // Storage blocked: the choice lasts for this page only.
+    }
+  };
 
   const navItems = [
     { label: "Overview", icon: LayoutDashboard, path: "/dashboard" },
@@ -49,7 +76,7 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
   }, []);
 
   return (
-    <>
+    <TooltipProvider delayDuration={150}>
       {/* Backdrop — below lg only */}
       {isOpen && (
         <div
@@ -62,12 +89,12 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
           mobile drawer stays opaque */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50
-          w-[280px] lg:w-[210px]
+          fixed inset-y-0 left-0 z-50 lg:static lg:shrink-0
+          w-[280px] ${collapsed ? "lg:w-[68px] lg:px-3" : "lg:w-[210px]"}
           bg-background [background-image:linear-gradient(hsl(var(--primary)/0.05),hsl(var(--primary)/0.05))]
           shadow-2xl lg:shadow-none
           flex flex-col
-          transition-transform duration-300
+          transition-[transform,width] duration-300
           ease-in-out
           lg:translate-x-0
           border-r border-primary/20
@@ -83,13 +110,16 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
           <X size={20} />
         </button>
 
-        {/* Logo */}
-        <div className="flex items-center gap-2.5 pb-8">
+        {/* Logo: the mark alone when collapsed */}
+        <div className={`flex items-center gap-2.5 pb-8 ${whenCollapsed("lg:justify-center")}`}>
           <img
             src={isDark ? logoDark : logoLight}
             alt="AdOptimize"
-            className="h-7 w-auto object-contain object-left"
+            className={`h-7 w-auto object-contain object-left ${whenCollapsed("lg:hidden")}`}
           />
+          {collapsed && (
+            <img src="/adoptimize_favicon_32.png" alt="AdOptimize" className="hidden lg:block h-7 w-7" />
+          )}
         </div>
 
         {/* Navigation */}
@@ -97,26 +127,34 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (
-              <button
-                key={item.path}
-                onClick={() => {
-                  navigate(item.path);
-                  if (window.innerWidth < 1024) onClose();
-                }}
-                aria-current={isActive ? "page" : undefined}
-                className={`
-                  w-full flex items-center gap-3
-                  px-3 py-2.5 rounded-lg text-sm
-                  font-medium transition-colors
-                  ${isActive
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
-                  }
-                `}
-              >
-                <item.icon size={18} />
-                {item.label}
-              </button>
+              <Tooltip key={item.path}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => {
+                      navigate(item.path);
+                      if (window.innerWidth < 1024) onClose();
+                    }}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`
+                      w-full flex items-center gap-3
+                      px-3 py-2.5 rounded-lg text-sm
+                      font-medium transition-colors
+                      ${whenCollapsed("lg:justify-center")}
+                      ${isActive
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+                      }
+                    `}
+                  >
+                    <item.icon size={18} className="flex-shrink-0" />
+                    <span className={whenCollapsed("lg:sr-only")}>{item.label}</span>
+                  </button>
+                </TooltipTrigger>
+                {/* Labels are hidden only when collapsed on desktop */}
+                {collapsed && (
+                  <TooltipContent side="right" className="hidden lg:block">{item.label}</TooltipContent>
+                )}
+              </Tooltip>
             );
           })}
         </nav>
@@ -136,16 +174,33 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
           </div>
         )}
 
-        {/* User block */}
-        <div className="mt-auto flex items-center justify-between pt-6">
+        {/* Collapse toggle — desktop only */}
+        <button
+          onClick={toggleCollapsed}
+          aria-expanded={!collapsed}
+          className={`hidden lg:flex mt-auto w-full items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-primary/5 hover:text-foreground transition-colors ${whenCollapsed("lg:justify-center")}`}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={18} className="flex-shrink-0" />
+          ) : (
+            <PanelLeftClose size={18} className="flex-shrink-0" />
+          )}
+          <span className={whenCollapsed("lg:sr-only")}>
+            {collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          </span>
+        </button>
+
+        {/* User block: avatar above sign-out when collapsed */}
+        <div className={`mt-auto lg:mt-0 flex items-center justify-between pt-6 ${whenCollapsed("lg:flex-col lg:gap-3")}`}>
           {loading ? null : isGuest ? (
             <>
-              <span className="text-sm font-medium text-foreground">Guest</span>
+              <span className={`text-sm font-medium text-foreground ${whenCollapsed("lg:sr-only")}`}>Guest</span>
               <button
                 onClick={() => navigate(signInPath(location.pathname))}
-                className="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity"
+                className={`bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity ${whenCollapsed("lg:px-2")}`}
               >
-                Sign in
+                {collapsed && <LogIn size={16} className="hidden lg:block" />}
+                <span className={whenCollapsed("lg:sr-only")}>Sign in</span>
               </button>
             </>
           ) : (
@@ -165,7 +220,7 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
             </Avatar>
 
             {/* Name */}
-            <span className="text-sm font-medium text-foreground truncate max-w-[100px]">
+            <span className={`text-sm font-medium text-foreground truncate max-w-[100px] ${whenCollapsed("lg:sr-only")}`}>
               {profile?.full_name ?? profile?.email ?? "Account"}
             </span>
           </div>
@@ -182,7 +237,7 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
           )}
         </div>
       </aside>
-    </>
+    </TooltipProvider>
   );
 };
 

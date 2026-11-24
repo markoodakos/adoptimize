@@ -88,6 +88,44 @@ describe("Sidebar navigation", () => {
   });
 });
 
+describe("Sidebar collapse", () => {
+  const KEY = "adoptimize-sidebar-collapsed";
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    onAuthStateChange.mockReturnValue(subscription());
+    getSession.mockResolvedValue(noSession);
+  });
+
+  it("starts open and remembers a collapse", async () => {
+    await renderAt("/dashboard", <Sidebar isOpen onClose={() => {}} />);
+
+    const toggle = screen.getByRole("button", { name: "Collapse sidebar" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.click(toggle);
+
+    expect(localStorage.getItem(KEY)).toBe("1");
+    const expand = screen.getByRole("button", { name: "Expand sidebar" });
+    expect(expand.getAttribute("aria-expanded")).toBe("false");
+    // Labels stay as accessible names while visually hidden.
+    expect(screen.getByRole("button", { name: "Campaigns" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
+
+    fireEvent.click(expand);
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it("starts collapsed when that was the stored choice", async () => {
+    localStorage.setItem(KEY, "1");
+    await renderAt("/dashboard", <Sidebar isOpen onClose={() => {}} />);
+
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Overview" }).getAttribute("aria-current")).toBe("page");
+  });
+});
+
 describe("StatCards greeting", () => {
   beforeEach(() => {
     vi.clearAllMocks();
