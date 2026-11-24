@@ -18,7 +18,7 @@ const steps = [
 
 const HowItWorks = () => {
   return (
-    <section style={{ background: "#00454A" }} className="py-24 md:py-32">
+    <section style={{ background: "#00454A", borderBottom: "1px solid rgba(255,255,255,0.06)" }} className="py-24 md:py-32">
       <div className="max-w-[1280px] mx-auto px-6 md:px-12">
 
         {/* Header */}

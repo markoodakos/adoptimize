@@ -45,9 +45,11 @@ const Footer = ({ onContactClick }: FooterProps) => {
 
   return (
     <footer
+      className="px-6 md:px-12"
       style={{
         background: "#060606",
-        padding: "64px 48px 32px",
+        paddingTop: "64px",
+        paddingBottom: "32px",
       }}
     >
       <style>{`

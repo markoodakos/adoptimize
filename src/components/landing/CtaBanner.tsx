@@ -7,9 +7,11 @@ const CtaBanner = () => {
 
   return (
     <section
+      className="px-6 md:px-12"
       style={{
         background: "#00454A",
-        padding: "100px 48px",
+        paddingTop: "100px",
+        paddingBottom: "100px",
         textAlign: "center"
       }}
     >

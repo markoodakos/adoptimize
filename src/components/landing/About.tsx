@@ -4,8 +4,8 @@ const About = () => {
   return (
     <section id="about" style={{ background: "#060606" }} className="py-24 md:py-32">
       <div
-        className="grid grid-cols-1 md:grid-cols-2 items-center"
-        style={{ maxWidth: "1280px", margin: "0 auto", gap: "80px", padding: "0 48px" }}
+        className="grid grid-cols-1 md:grid-cols-2 items-center px-6 md:px-12"
+        style={{ maxWidth: "1280px", margin: "0 auto", gap: "80px" }}
       >
         {/* LEFT — Text */}
         <div className="w-full">
@@ -81,8 +81,9 @@ const About = () => {
               href="https://www.linkedin.com/in/marko-odak-a229a9381/"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Marko Odak on LinkedIn"
               className="ml-auto transition-opacity hover:opacity-70"
-              style={{ color: "#00454A" }}
+              style={{ color: "#B1D147" }}
             >
               <Linkedin size={20} />
             </a>

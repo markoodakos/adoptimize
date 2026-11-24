@@ -34,11 +34,11 @@ const KeyBenefits = () => {
         }
       `}</style>
       <div
+        className="px-6 md:px-12"
         style={{
           maxWidth: "1280px",
           margin: "0 auto",
-          width: "100%",
-          padding: "0 48px"
+          width: "100%"
         }}
       >
         <div

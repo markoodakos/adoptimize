@@ -121,6 +121,7 @@ const ChartsRow = () => {
             <Area
               type="monotone"
               dataKey="facebook"
+              name="Facebook"
               stroke="hsl(var(--color-teal))"
               fill="hsl(var(--color-teal))"
               fillOpacity={0.12}
@@ -129,6 +130,7 @@ const ChartsRow = () => {
             <Area
               type="monotone"
               dataKey="instagram"
+              name="Instagram"
               stroke="hsl(74, 60%, 55%)"
               fill="hsl(var(--color-lime))"
               fillOpacity={0.12}
@@ -162,9 +164,9 @@ const ChartsRow = () => {
               tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
             />
             <Tooltip content={<CTRCustomTooltip />} cursor={{ fill: "rgba(249,115,22,0.08)" }} />
-            <Bar dataKey="facebook" fill="hsl(var(--color-teal))" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="instagram" fill="hsl(74, 60%, 55%)" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="youtube" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="facebook" name="Facebook" fill="hsl(var(--color-teal))" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="instagram" name="Instagram" fill="hsl(74, 60%, 55%)" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="youtube" name="YouTube" fill="#94a3b8" radius={[4, 4, 0, 0]} />
             <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, marginTop: 12 }} />
           </BarChart>
         </ResponsiveContainer>
