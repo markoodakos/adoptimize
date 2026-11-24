@@ -212,7 +212,7 @@ modal with copy-to-clipboard
 
 ## 🔐 Authentication Flow
 ```
-Public routes:    /  /login  /signup  /pricing
+Public routes:    /  /login  /signup  /pricing  /privacy
 Guest demo:       /dashboard  /ad-accounts
                   /campaigns  /analytics
 Signed in only:   /settings

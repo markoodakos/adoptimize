@@ -1,5 +1,5 @@
 import { Linkedin, Github } from "lucide-react"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 import logoDark from "@/assets/brand/adoptimize_logo_dark.svg"
 
 interface FooterProps {
@@ -161,9 +161,28 @@ const Footer = ({ onContactClick }: FooterProps) => {
             borderTop: "1px solid rgba(255,255,255,0.06)",
           }}
         >
-          <p style={{ fontSize: "13px", color: "rgba(252,252,252,0.35)" }}>
-            © 2026 AdOptimize. All rights reserved.
-          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "8px 24px" }}>
+            <p style={{ fontSize: "13px", color: "rgba(252,252,252,0.35)" }}>
+              © 2026 AdOptimize. All rights reserved.
+            </p>
+            <Link
+              to="/privacy"
+              style={{
+                fontSize: "13px",
+                color: "rgba(252,252,252,0.55)",
+                transition: "color 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                ;(e.currentTarget as HTMLAnchorElement).style.color = "#ECFBA9"
+              }}
+              onMouseLeave={(e) => {
+                ;(e.currentTarget as HTMLAnchorElement).style.color =
+                  "rgba(252,252,252,0.55)"
+              }}
+            >
+              Privacy
+            </Link>
+          </div>
 
           {/* Social icons */}
           <div style={{ display: "flex", gap: "16px" }}>

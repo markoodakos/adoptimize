@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react"
 import { Link } from "react-router"
 import { Check, X, ChevronDown, ChevronUp } from "lucide-react"
-import { useSession } from "@/hooks/useSession"
 import SupportModal from "@/components/layout/SupportModal"
-import logoDark from "@/assets/brand/adoptimize_logo_dark.svg"
+import PublicPageHeader from "@/components/layout/PublicPageHeader"
 
 const plans = [
   {
@@ -111,32 +110,13 @@ const PricingPage = () => {
   const [annual, setAnnual] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [supportOpen, setSupportOpen] = useState(false)
-  const { session, loading } = useSession()
 
   return (
     <div className="min-h-screen" style={{ background: "#0a1a1a" }}>
       <div className="mx-auto max-w-6xl px-6 py-12">
 
         {/* ── SECTION 1 — HEADER ── */}
-        <nav className="flex items-center justify-between mb-16">
-          <Link to="/" aria-label="AdOptimize home">
-            <img src={logoDark} alt="AdOptimize" className="h-8" />
-          </Link>
-          {/* No link until the session is known, so it never flips; the min-height keeps the header steady. */}
-          <div className="min-h-5">
-            {!loading && (
-              <Link
-                to={session ? "/dashboard" : "/"}
-                className="text-sm transition-colors"
-                style={{ color: "rgba(255,255,255,0.6)" }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.6)")}
-              >
-                {session ? "← Back to dashboard" : "← Back to home"}
-              </Link>
-            )}
-          </div>
-        </nav>
+        <PublicPageHeader />
 
         <div className="text-center mb-16">
           <h1
