@@ -73,6 +73,21 @@ describe("Sidebar user block", () => {
   });
 });
 
+describe("Sidebar navigation", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    onAuthStateChange.mockReturnValue(subscription());
+    getSession.mockResolvedValue(noSession);
+  });
+
+  it("marks only the current page's item with aria-current", async () => {
+    await renderAt("/campaigns", <Sidebar isOpen onClose={() => {}} />);
+
+    expect(screen.getByRole("button", { name: "Campaigns" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("button", { name: "Overview" }).hasAttribute("aria-current")).toBe(false);
+  });
+});
+
 describe("StatCards greeting", () => {
   beforeEach(() => {
     vi.clearAllMocks();
