@@ -94,16 +94,12 @@ const tableRows = [
 
 const faqs = [
   {
-    q: "Can I upgrade or downgrade anytime?",
-    a: "Yes, you can change your plan at any time. Changes take effect on your next billing cycle.",
-  },
-  {
     q: "Is billing live?",
     a: "Not yet. AdOptimize is a portfolio demo: sign-in and the AI analysis are real, the dashboard uses demo data, and the plans show the intended pricing. No payment is taken.",
   },
   {
-    q: "What happens when I reach my analysis limit?",
-    a: "On the Starter plan, you'll be notified when you reach 5 analyses. Upgrade to Pro for unlimited analyses.",
+    q: "Are there limits on AI analyses?",
+    a: "In this demo, every signed-in account can run 5 AI analyses per day (UTC), with a short cooldown between runs. The limits keep AI costs predictable.",
   },
 ]
 

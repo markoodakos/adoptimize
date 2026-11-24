@@ -50,7 +50,7 @@ const About = () => {
                 height: "56px",
                 borderRadius: "50%",
                 objectFit: "cover",
-                border: "2px solid #00454A",
+                border: "2px solid rgba(255,255,255,0.12)",
                 flexShrink: 0
               }}
               onError={e => {
