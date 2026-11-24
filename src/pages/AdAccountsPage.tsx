@@ -33,7 +33,7 @@ const AdAccountsPage = () => {
               <p className="text-sm text-muted-foreground mt-1">Manage your connected advertising accounts</p>
             </div>
 
-            <AdAccountsTable searchQuery={searchQuery} onConnectClick={() => setConnectModalOpen(true)} hideHeader />
+            <AdAccountsTable searchQuery={searchQuery} hideHeader />
           </div>
         </main>
       </div>
