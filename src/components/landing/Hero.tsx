@@ -10,13 +10,15 @@ const Hero = () => {
   return (
     <section
       id="hero"
+      className="px-6 md:px-12"
       style={{
         background: "#060606",
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column" as const,
         justifyContent: "center",
-        padding: "100px 48px 80px",
+        paddingTop: "100px",
+        paddingBottom: "80px",
         borderBottom: "1px solid rgba(255,255,255,0.06)",
       }}
     >
@@ -46,8 +48,16 @@ const Hero = () => {
             justify-content: center !important;
           }
           .hero-stats-row {
-            padding: 0 24px;
+            padding: 0 !important;
             gap: 12px !important;
+          }
+          .hero-stat-card {
+            flex: 1 1 100% !important;
+            min-width: 0 !important;
+            padding: 20px 16px !important;
+          }
+          .hero-stat-value {
+            font-size: 28px !important;
           }
         }
       `}</style>
@@ -231,6 +241,7 @@ const Hero = () => {
         ].map((stat, i) => (
           <div
             key={i}
+            className="hero-stat-card"
             style={{
               background: "rgba(252,252,252,0.04)",
               border: "1px solid rgba(252,252,252,0.08)",
@@ -242,6 +253,7 @@ const Hero = () => {
             }}
           >
             <div
+              className="hero-stat-value"
               style={{
                 color: "#ECFBA9",
                 fontSize: "36px",

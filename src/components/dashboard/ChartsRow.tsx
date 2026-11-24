@@ -13,36 +13,36 @@ import {
 import { ctrData } from "@/data/mockData";
 
 const spendData = [
-  { day: "Jan 1", facebook: 2100, instagram: 1400 },
-  { day: "Jan 2", facebook: 2400, instagram: 1600 },
-  { day: "Jan 3", facebook: 1900, instagram: 1300 },
-  { day: "Jan 4", facebook: 2800, instagram: 1750 },
-  { day: "Jan 5", facebook: 3100, instagram: 1900 },
-  { day: "Jan 6", facebook: 2600, instagram: 1550 },
-  { day: "Jan 7", facebook: 2200, instagram: 1450 },
-  { day: "Jan 8", facebook: 2500, instagram: 1600 },
-  { day: "Jan 9", facebook: 2900, instagram: 1800 },
-  { day: "Jan 10", facebook: 3200, instagram: 2100 },
-  { day: "Jan 11", facebook: 2700, instagram: 1700 },
-  { day: "Jan 12", facebook: 2300, instagram: 1500 },
-  { day: "Jan 13", facebook: 1900, instagram: 1250 },
-  { day: "Jan 14", facebook: 2100, instagram: 1400 },
-  { day: "Jan 15", facebook: 2600, instagram: 1650 },
-  { day: "Jan 16", facebook: 2800, instagram: 1750 },
-  { day: "Jan 17", facebook: 3000, instagram: 1950 },
-  { day: "Jan 18", facebook: 2500, instagram: 1600 },
-  { day: "Jan 19", facebook: 2200, instagram: 1450 },
-  { day: "Jan 20", facebook: 1800, instagram: 1200 },
-  { day: "Jan 21", facebook: 2000, instagram: 1350 },
-  { day: "Jan 22", facebook: 2400, instagram: 1550 },
-  { day: "Jan 23", facebook: 2700, instagram: 1700 },
-  { day: "Jan 24", facebook: 3100, instagram: 2000 },
-  { day: "Jan 25", facebook: 2900, instagram: 1850 },
-  { day: "Jan 26", facebook: 2600, instagram: 1650 },
-  { day: "Jan 27", facebook: 2300, instagram: 1500 },
-  { day: "Jan 28", facebook: 2000, instagram: 1350 },
-  { day: "Jan 29", facebook: 2400, instagram: 1600 },
-  { day: "Jan 30", facebook: 2800, instagram: 1800 },
+  { day: "Jan 1", facebook: 2100, instagram: 1400, youtube: 1050 },
+  { day: "Jan 2", facebook: 2400, instagram: 1600, youtube: 1050 },
+  { day: "Jan 3", facebook: 1900, instagram: 1300, youtube: 900 },
+  { day: "Jan 4", facebook: 2800, instagram: 1750, youtube: 1350 },
+  { day: "Jan 5", facebook: 3100, instagram: 1900, youtube: 1300 },
+  { day: "Jan 6", facebook: 2600, instagram: 1550, youtube: 1100 },
+  { day: "Jan 7", facebook: 2200, instagram: 1450, youtube: 1050 },
+  { day: "Jan 8", facebook: 2500, instagram: 1600, youtube: 1000 },
+  { day: "Jan 9", facebook: 2900, instagram: 1800, youtube: 1250 },
+  { day: "Jan 10", facebook: 3200, instagram: 2100, youtube: 1500 },
+  { day: "Jan 11", facebook: 2700, instagram: 1700, youtube: 1150 },
+  { day: "Jan 12", facebook: 2300, instagram: 1500, youtube: 1150 },
+  { day: "Jan 13", facebook: 1900, instagram: 1250, youtube: 900 },
+  { day: "Jan 14", facebook: 2100, instagram: 1400, youtube: 950 },
+  { day: "Jan 15", facebook: 2600, instagram: 1650, youtube: 1200 },
+  { day: "Jan 16", facebook: 2800, instagram: 1750, youtube: 1250 },
+  { day: "Jan 17", facebook: 3000, instagram: 1950, youtube: 1250 },
+  { day: "Jan 18", facebook: 2500, instagram: 1600, youtube: 1150 },
+  { day: "Jan 19", facebook: 2200, instagram: 1450, youtube: 1000 },
+  { day: "Jan 20", facebook: 1800, instagram: 1200, youtube: 900 },
+  { day: "Jan 21", facebook: 2000, instagram: 1350, youtube: 900 },
+  { day: "Jan 22", facebook: 2400, instagram: 1550, youtube: 1100 },
+  { day: "Jan 23", facebook: 2700, instagram: 1700, youtube: 1300 },
+  { day: "Jan 24", facebook: 3100, instagram: 2000, youtube: 1350 },
+  { day: "Jan 25", facebook: 2900, instagram: 1850, youtube: 1300 },
+  { day: "Jan 26", facebook: 2600, instagram: 1650, youtube: 1200 },
+  { day: "Jan 27", facebook: 2300, instagram: 1500, youtube: 950 },
+  { day: "Jan 28", facebook: 2000, instagram: 1350, youtube: 950 },
+  { day: "Jan 29", facebook: 2400, instagram: 1600, youtube: 1150 },
+  { day: "Jan 30", facebook: 2800, instagram: 1800, youtube: 1200 },
 ];
 
 const SpendTooltip = ({ active, payload, label }: any) => {
@@ -121,6 +121,7 @@ const ChartsRow = () => {
             <Area
               type="monotone"
               dataKey="facebook"
+              name="Facebook"
               stroke="hsl(var(--color-teal))"
               fill="hsl(var(--color-teal))"
               fillOpacity={0.12}
@@ -129,8 +130,19 @@ const ChartsRow = () => {
             <Area
               type="monotone"
               dataKey="instagram"
+              name="Instagram"
               stroke="hsl(74, 60%, 55%)"
               fill="hsl(var(--color-lime))"
+              fillOpacity={0.12}
+              strokeWidth={2}
+            />
+            {/* Same slate as YouTube in the CTR chart; chart colors are redone in 8b. */}
+            <Area
+              type="monotone"
+              dataKey="youtube"
+              name="YouTube"
+              stroke="#94a3b8"
+              fill="#94a3b8"
               fillOpacity={0.12}
               strokeWidth={2}
             />
@@ -162,9 +174,9 @@ const ChartsRow = () => {
               tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
             />
             <Tooltip content={<CTRCustomTooltip />} cursor={{ fill: "rgba(249,115,22,0.08)" }} />
-            <Bar dataKey="facebook" fill="hsl(var(--color-teal))" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="instagram" fill="hsl(74, 60%, 55%)" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="youtube" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="facebook" name="Facebook" fill="hsl(var(--color-teal))" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="instagram" name="Instagram" fill="hsl(74, 60%, 55%)" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="youtube" name="YouTube" fill="#94a3b8" radius={[4, 4, 0, 0]} />
             <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, marginTop: 12 }} />
           </BarChart>
         </ResponsiveContainer>

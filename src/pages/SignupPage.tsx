@@ -115,50 +115,29 @@ const SignupPage = () => {
     <AuthLayout>
       {submitted ? (
         <div className="flex flex-col items-center text-center gap-6">
-          <Mail size={48} style={{ color: "#ECFBA9" }} />
+          <Mail size={48} className="text-primary" />
           <div>
-            <h2 style={{
-              fontSize: "24px",
-              fontWeight: 700,
-              color: "#FCFCFC",
-              marginBottom: "12px",
-            }}>
+            <h2 className="text-2xl font-bold text-foreground mb-3">
               Check your email!
             </h2>
-            <p style={{
-              fontSize: "15px",
-              color: "rgba(252,252,252,0.7)",
-              lineHeight: 1.6,
-              maxWidth: "360px",
-            }}>
+            <p className="text-[15px] leading-relaxed text-muted-foreground max-w-[360px]">
               We&apos;ve sent a confirmation link to{" "}
-              <span style={{ color: "#ECFBA9", fontWeight: 600 }}>
+              <span className="font-semibold text-foreground">
                 {submittedEmail}
               </span>
               .<br />
               Please check your inbox and click the link to activate your account.
             </p>
           </div>
-          <p style={{
-            fontSize: "14px",
-            color: "rgba(252,252,252,0.55)",
-          }}>
+          <p className="text-sm text-muted-foreground">
             Didn&apos;t receive the email? Check your spam folder or{" "}
             {resendSent ? (
-              <span style={{ color: "#ECFBA9" }}>Email sent!</span>
+              <span className="font-medium text-foreground">Email sent!</span>
             ) : (
               <button
                 onClick={handleResend}
                 disabled={resendLoading}
-                style={{
-                  color: "#ECFBA9",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  fontSize: "14px",
-                  padding: 0,
-                  textDecoration: "underline",
-                }}
+                className="text-sm text-primary underline cursor-pointer disabled:opacity-50"
               >
                 {resendLoading ? "Sending..." : "Resend email"}
               </button>
@@ -166,12 +145,7 @@ const SignupPage = () => {
           </p>
           <Link
             to="/login"
-            style={{
-              color: "rgba(252,252,252,0.5)",
-              fontSize: "14px",
-              textDecoration: "none",
-              marginTop: "8px",
-            }}
+            className="mt-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             ← Back to Sign In
           </Link>
@@ -307,18 +281,6 @@ const SignupPage = () => {
             <Link to={signInPath(next)} className="text-primary font-medium hover:underline">
               Sign in
             </Link>
-          </p>
-
-          {/* Terms */}
-          <p className="mt-4 text-center text-xs text-muted-foreground">
-            By creating an account you agree to our{" "}
-            <a href="#" className="underline hover:text-foreground">
-              Terms of Service
-            </a>{" "}
-            and{" "}
-            <a href="#" className="underline hover:text-foreground">
-              Privacy Policy
-            </a>
           </p>
         </>
       )}

@@ -19,7 +19,6 @@ import AnalyzeMetricsDialog from "@/components/dashboard/AnalyzeMetricsDialog";
 
 interface AdAccountsTableProps {
   searchQuery: string;
-  onConnectClick?: () => void;
   // The /ad-accounts page has its own heading, so it hides this one.
   hideHeader?: boolean;
 }
@@ -83,7 +82,7 @@ function quotaMessage(body: Record<string, unknown> | null): string {
   return "Analysis limit reached. Try again later.";
 }
 
-const AdAccountsTable = ({ searchQuery, onConnectClick, hideHeader = false }: AdAccountsTableProps) => {
+const AdAccountsTable = ({ searchQuery, hideHeader = false }: AdAccountsTableProps) => {
   const [analyzingId, setAnalyzingId] = useState<number | null>(null);
   const [modal, setModal] = useState<{ accountName: string; content: string } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -216,12 +215,9 @@ const AdAccountsTable = ({ searchQuery, onConnectClick, hideHeader = false }: Ad
   return (
     <div>
       {/* Section Header */}
-      {!hideHeader && <div className="flex justify-between items-center mb-4">
-        <h2 className="font-bold text-lg text-neutral-900 dark:text-neutral-100">Ad Accounts</h2>
-        <button onClick={onConnectClick} className="bg-[hsl(var(--color-teal))] text-[hsl(var(--color-lime))] rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer">
-          + Connect Account
-        </button>
-      </div>}
+      {!hideHeader && (
+        <h2 className="font-bold text-lg text-neutral-900 dark:text-neutral-100 mb-4">Ad Accounts</h2>
+      )}
 
       {/* Table Card */}
       <div className="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-100 dark:border-neutral-800 w-full overflow-hidden">
@@ -276,7 +272,7 @@ const AdAccountsTable = ({ searchQuery, onConnectClick, hideHeader = false }: Ad
                     <button
                       onClick={() => setEditingAccount(account)}
                       disabled={analyzingId !== null}
-                      className="border border-[hsl(var(--color-teal))] text-[hsl(var(--color-teal))] hover:bg-[hsl(var(--color-teal))] hover:text-[hsl(var(--color-lime))] rounded-lg px-3 py-1 text-xs font-medium transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 min-w-[90px] justify-center"
+                      className="border border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-lg px-3 py-1 text-xs font-medium transition-colors duration-150 cursor-pointer disabled:border-border disabled:text-muted-foreground disabled:hover:bg-transparent disabled:cursor-not-allowed flex items-center gap-1.5 min-w-[90px] justify-center"
                     >
                       {analyzingId === account.id ? (
                         <>

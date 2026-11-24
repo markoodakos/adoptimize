@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { Link } from "react-router"
 import { Check, X, ChevronDown, ChevronUp } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
+import { useSession } from "@/hooks/useSession"
 import SupportModal from "@/components/layout/SupportModal"
 import logoDark from "@/assets/brand/adoptimize_logo_dark.svg"
 
@@ -38,7 +38,7 @@ const plans = [
     annualPrice: 39,
     priceLabel: null,
     sub: "For freelancers and growing agencies",
-    cta: "Start Free Trial",
+    cta: "Get Started",
     ctaHref: "/signup",
     ctaAction: null,
     highlighted: true,
@@ -94,20 +94,12 @@ const tableRows = [
 
 const faqs = [
   {
-    q: "Can I upgrade or downgrade anytime?",
-    a: "Yes, you can change your plan at any time. Changes take effect on your next billing cycle.",
+    q: "Is billing live?",
+    a: "Not yet. AdOptimize is a portfolio demo: sign-in and the AI analysis are real, the dashboard uses demo data, and the plans show the intended pricing. No payment is taken.",
   },
   {
-    q: "Is there a free trial for paid plans?",
-    a: "Yes, Pro plan comes with a 14-day free trial. No credit card required.",
-  },
-  {
-    q: "What happens when I reach my analysis limit?",
-    a: "On the Starter plan, you'll be notified when you reach 5 analyses. Upgrade to Pro for unlimited analyses.",
-  },
-  {
-    q: "Do you offer refunds?",
-    a: "We offer a 30-day money-back guarantee on all paid plans, no questions asked.",
+    q: "Are there limits on AI analyses?",
+    a: "In this demo, every signed-in account can run 5 AI analyses per day (UTC), with a short cooldown between runs. The limits keep AI costs predictable.",
   },
 ]
 
@@ -119,7 +111,7 @@ const PricingPage = () => {
   const [annual, setAnnual] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [supportOpen, setSupportOpen] = useState(false)
-  const { toast } = useToast()
+  const { session, loading } = useSession()
 
   return (
     <div className="min-h-screen" style={{ background: "#0a1a1a" }}>
@@ -127,16 +119,23 @@ const PricingPage = () => {
 
         {/* ── SECTION 1 — HEADER ── */}
         <nav className="flex items-center justify-between mb-16">
-          <img src={logoDark} alt="AdOptimize" className="h-8" />
-          <Link
-            to="/dashboard"
-            className="text-sm transition-colors"
-            style={{ color: "rgba(255,255,255,0.6)" }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.6)")}
-          >
-            ← Back to dashboard
+          <Link to="/" aria-label="AdOptimize home">
+            <img src={logoDark} alt="AdOptimize" className="h-8" />
           </Link>
+          {/* No link until the session is known, so it never flips; the min-height keeps the header steady. */}
+          <div className="min-h-5">
+            {!loading && (
+              <Link
+                to={session ? "/dashboard" : "/"}
+                className="text-sm transition-colors"
+                style={{ color: "rgba(255,255,255,0.6)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.6)")}
+              >
+                {session ? "← Back to dashboard" : "← Back to home"}
+              </Link>
+            )}
+          </div>
         </nav>
 
         <div className="text-center mb-16">
@@ -146,12 +145,6 @@ const PricingPage = () => {
           >
             Simple, transparent pricing
           </h1>
-          <p
-            className="text-lg mb-2"
-            style={{ color: "rgba(255,255,255,0.6)" }}
-          >
-            Start free. Scale when ready. Cancel anytime.
-          </p>
           <p
             className="text-xs mb-8"
             style={{ color: "rgba(255,255,255,0.45)" }}
