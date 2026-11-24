@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Sun, Moon } from "lucide-react";
 import { initialNotifications } from "@/data/mockData";
+import { isDarkTheme, setTheme } from "@/lib/theme";
 
 const SettingsPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -22,9 +23,7 @@ const SettingsPage = () => {
   };
   const { profile } = useAuth();
   const navigate = useNavigate();
-  const [isDark, setIsDark] = useState(
-    () => document.documentElement.classList.contains("dark")
-  );
+  const [isDark, setIsDark] = useState(isDarkTheme);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -32,16 +31,9 @@ const SettingsPage = () => {
   };
 
   const toggleTheme = () => {
-    const html = document.documentElement;
-    if (html.classList.contains("dark")) {
-      html.classList.remove("dark");
-      localStorage.setItem("adoptimize-theme", "light");
-      setIsDark(false);
-    } else {
-      html.classList.add("dark");
-      localStorage.setItem("adoptimize-theme", "dark");
-      setIsDark(true);
-    }
+    const next = !isDarkTheme();
+    setTheme(next ? "dark" : "light");
+    setIsDark(next);
   };
 
   return (

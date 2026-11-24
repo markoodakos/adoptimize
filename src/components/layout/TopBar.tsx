@@ -3,6 +3,7 @@ import { Search, Bell, Sun, Moon, Menu, HelpCircle, Info } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { isDarkTheme, setTheme } from "@/lib/theme";
 
 interface TopBarProps {
   onMenuClick: () => void;
@@ -16,14 +17,13 @@ interface TopBarProps {
 }
 
 const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0, onBellClick, onConnectClick, onSupportClick, currentRoute = "/dashboard" }: TopBarProps) => {
-  const [isDark, setIsDark] = useState(() => localStorage.getItem("adoptimize-theme") === "dark");
+  const [isDark, setIsDark] = useState(isDarkTheme);
   const [searchTooltip, setSearchTooltip] = useState(false);
 
   const toggleTheme = () => {
     const next = !isDark;
     setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("adoptimize-theme", next ? "dark" : "light");
+    setTheme(next ? "dark" : "light");
   };
 
   const isReadOnly = currentRoute === "/campaigns" || currentRoute === "/analytics" || currentRoute === "/ad-accounts";
@@ -101,6 +101,7 @@ const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0
         {/* 5. Theme toggle */}
         <button
           onClick={toggleTheme}
+          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
           className="text-foreground/60 hover:text-foreground transition-colors"
         >
           {isDark ? <Sun size={18} /> : <Moon size={18} />}

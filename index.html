@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,13 +17,21 @@
 
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- Same colors as --background in src/index.css, so a fresh tab paints the theme background
+         before the CSS bundle loads. -->
+    <style>
+      html { background: #0B0F0E; color-scheme: dark; }
+      html:not(.dark) { background: #FAFBF9; color-scheme: light; }
+    </style>
+
     <script>
-      // Apply theme before first paint to prevent flash
-      (function() {
-        var theme = localStorage.getItem('adoptimize-theme');
-        if (theme === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
+      // Dark by default (class on <html>); a stored light choice is applied before first paint.
+      (function () {
+        try {
+          if (localStorage.getItem('adoptimize-theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
       })();
     </script>
   </head>
