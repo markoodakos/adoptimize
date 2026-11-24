@@ -275,6 +275,19 @@ const SignupPage = () => {
             Sign up with Google
           </button>
 
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            Read how we handle your data in our{" "}
+            <Link
+              to="/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </p>
+
           {/* Sign in link */}
           <p className="mt-8 text-center text-sm text-muted-foreground">
             Already have an account?{" "}

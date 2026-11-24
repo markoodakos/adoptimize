@@ -88,6 +88,16 @@ describe("LoginPage return path", () => {
     expect(peekOAuthReturn()).toBeNull();
   });
 
+  it("opens the privacy policy in a new tab so the form is kept", async () => {
+    getSession.mockResolvedValue(noSession);
+    await renderLogin("/login");
+
+    const link = screen.getByRole("link", { name: "Privacy Policy" });
+    expect(link.getAttribute("href")).toBe("/privacy");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
   it("sends an already signed-in user to next", async () => {
     getSession.mockResolvedValue(userSession());
     await renderLogin("/login?next=%2Fanalytics");
