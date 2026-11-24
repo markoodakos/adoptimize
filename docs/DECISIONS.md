@@ -21,3 +21,5 @@
 - 2026-11-24 — Pricing copy makes no trial, refund or "cancel anytime" claims while billing isn't live; the FAQ says billing isn't connected and states the real 5-per-day analysis limit (step 8a).
 - 2026-11-24 — Contact form removed (it sent nothing); contact goes through LinkedIn (step 8a).
 - 2026-11-24 — Terms/Privacy links removed until the privacy page exists (step 8c); Terms of Service waits for Stripe.
+- 2026-11-24 — Privacy page at /privacy (step 8c): controller ODAKO; plain 12-section policy reviewed by the owner (not legal advice); linked from the footer, signup and login; no cookie banner, since there are no cookies or analytics and browser storage is limited to what the features need. Terms of Service still waits for Stripe.
+- 2026-11-24 — Inter is self-hosted via @fontsource/inter instead of Google Fonts, so pages make no request to Google unless the user signs in with Google (step 8c).
