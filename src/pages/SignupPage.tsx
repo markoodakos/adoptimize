@@ -308,18 +308,6 @@ const SignupPage = () => {
               Sign in
             </Link>
           </p>
-
-          {/* Terms */}
-          <p className="mt-4 text-center text-xs text-muted-foreground">
-            By creating an account you agree to our{" "}
-            <a href="#" className="underline hover:text-foreground">
-              Terms of Service
-            </a>{" "}
-            and{" "}
-            <a href="#" className="underline hover:text-foreground">
-              Privacy Policy
-            </a>
-          </p>
         </>
       )}
     </AuthLayout>

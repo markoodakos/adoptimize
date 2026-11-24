@@ -21,14 +21,6 @@ const columns = [
     links: [
       { label: "About", href: null, scrollTo: "about" },
       { label: "Contact", href: null, action: "contact" },
-      { label: "Blog", href: "#", comingSoon: true },
-    ],
-  },
-  {
-    heading: "LEGAL",
-    links: [
-      { label: "Privacy Policy", href: "#", comingSoon: true },
-      { label: "Terms of Service", href: "#", comingSoon: true },
     ],
   },
 ]
@@ -46,7 +38,7 @@ const Footer = ({ onContactClick }: FooterProps) => {
       if (el) el.scrollIntoView({ behavior: "smooth" })
       return
     }
-    if (link.href && link.href !== "#") {
+    if (link.href) {
       navigate(link.href)
     }
   }
@@ -149,14 +141,6 @@ const Footer = ({ onContactClick }: FooterProps) => {
                     }}
                   >
                     {link.label}
-                    {(link as any).comingSoon && (
-                      <span
-                        className="ml-2 text-xs"
-                        style={{ color: "rgba(252,252,252,0.25)" }}
-                      >
-                        (Coming Soon)
-                      </span>
-                    )}
                   </button>
                 ))}
               </div>

@@ -38,7 +38,7 @@ const plans = [
     annualPrice: 39,
     priceLabel: null,
     sub: "For freelancers and growing agencies",
-    cta: "Start Free Trial",
+    cta: "Get Started",
     ctaHref: "/signup",
     ctaAction: null,
     highlighted: true,
@@ -98,16 +98,12 @@ const faqs = [
     a: "Yes, you can change your plan at any time. Changes take effect on your next billing cycle.",
   },
   {
-    q: "Is there a free trial for paid plans?",
-    a: "Yes, Pro plan comes with a 14-day free trial. No credit card required.",
+    q: "Is billing live?",
+    a: "Not yet. AdOptimize is a portfolio demo: sign-in and the AI analysis are real, the dashboard uses demo data, and the plans show the intended pricing. No payment is taken.",
   },
   {
     q: "What happens when I reach my analysis limit?",
     a: "On the Starter plan, you'll be notified when you reach 5 analyses. Upgrade to Pro for unlimited analyses.",
-  },
-  {
-    q: "Do you offer refunds?",
-    a: "We offer a 30-day money-back guarantee on all paid plans, no questions asked.",
   },
 ]
 
@@ -153,12 +149,6 @@ const PricingPage = () => {
           >
             Simple, transparent pricing
           </h1>
-          <p
-            className="text-lg mb-2"
-            style={{ color: "rgba(255,255,255,0.6)" }}
-          >
-            Start free. Scale when ready. Cancel anytime.
-          </p>
           <p
             className="text-xs mb-8"
             style={{ color: "rgba(255,255,255,0.45)" }}

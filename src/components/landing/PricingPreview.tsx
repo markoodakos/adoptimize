@@ -28,7 +28,7 @@ const plans = [
     label: "Pro",
     price: "$49/mo",
     sub: "For freelancers and growing agencies",
-    cta: "Start Free Trial",
+    cta: "Get Started",
     ctaHref: "/signup",
     ctaAction: null,
     highlighted: true,
@@ -85,12 +85,6 @@ const PricingPreview = ({ onContactClick }: PricingPreviewProps) => {
           >
             Tailored Plans for Your Advertising Scale
           </h2>
-          <p
-            className="text-base md:text-lg max-w-xl mx-auto"
-            style={{ color: "rgba(252,252,252,0.6)" }}
-          >
-            Start free. Upgrade when ready. Cancel anytime.
-          </p>
           <p
             className="text-xs mt-3"
             style={{ color: "rgba(252,252,252,0.45)" }}
