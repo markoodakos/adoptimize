@@ -23,3 +23,9 @@
 - 2026-11-24 — Terms/Privacy links removed until the privacy page exists (step 8c); Terms of Service waits for Stripe.
 - 2026-11-24 — Privacy page at /privacy (step 8c): controller ODAKO; plain 12-section policy reviewed by the owner (not legal advice); linked from the footer, signup and login; no cookie banner, since there are no cookies or analytics and browser storage is limited to what the features need. Terms of Service still waits for Stripe.
 - 2026-11-24 — Inter is self-hosted via @fontsource/inter instead of Google Fonts, so pages make no request to Google unless the user signs in with Google (step 8c).
+- 2026-11-25 — App defaults to dark mode (a stored light choice is kept); index.html starts dark with an inline background so a fresh tab doesn't flash (step 8b).
+- 2026-11-25 — Dark surfaces stay the original neutral near-black; lime (same value as the landing) is the single accent; charts use --chart-1…5; shadcn --accent is a neutral hover surface. Landing, /pricing and /privacy inline colors unchanged (step 8b).
+- 2026-11-25 — Sidebar: same near-black as the page with a thin border, quiet active row (neutral highlight, lime icon/text), desktop collapse-to-icons remembered in localStorage (listed on /privacy); not hover-reveal (step 8b).
+- 2026-11-25 — Auth pages: centered form on the background; teal side panel removed (step 8b).
+- 2026-11-25 — Ad Accounts and Campaigns show the official Facebook, Instagram and YouTube logos (inline SVG, unmodified) to identify platforms; no partnership implied (step 8b).
+- 2026-11-25 — Settings: Sign out in its own Account section; Danger Zone holds account deletion by email request (matches /privacy section 8); self-serve deletion needs a backend step and stays deferred (step 8b).
