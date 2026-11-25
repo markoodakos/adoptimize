@@ -4,12 +4,13 @@ import TopBar from "@/components/layout/TopBar";
 import ConnectAccountModal from "@/components/dashboard/ConnectAccountModal";
 import SupportModal from "@/components/layout/SupportModal";
 import NotificationsPanel from "@/components/layout/NotificationsPanel";
-import { Megaphone, Filter, Globe, Camera, Play } from "lucide-react";
-import { initialNotifications } from "@/data/mockData";
+import { Megaphone, Filter } from "lucide-react";
+import PlatformLogo from "@/components/dashboard/PlatformLogo";
+import { initialNotifications, type Account } from "@/data/mockData";
 
 const platforms = ["All Platforms", "Facebook", "Instagram", "YouTube"];
 
-const campaigns = [
+const campaigns: { id: number; campaign: string; platform: Account["platform"]; account: string; budget: string; spent: string; ctr: number; status: string }[] = [
   { id: 1, campaign: "Summer Sale 2026", platform: "Facebook", account: "Norvalis Campaign", budget: "$2,000", spent: "$1,240", ctr: 4.8, status: "Active" },
   { id: 2, campaign: "Brand Awareness Q1", platform: "Instagram", account: "Brevik Stories", budget: "$1,500", spent: "$980", ctr: 3.2, status: "Active" },
   { id: 3, campaign: "Product Launch", platform: "YouTube", account: "Quenra Pre-roll", budget: "$3,000", spent: "$2,100", ctr: 2.1, status: "Paused" },
@@ -108,15 +109,13 @@ const CampaignsPage = () => {
                   </thead>
                   <tbody>
                     {filteredCampaigns.map((campaign, index) => {
-                      const Icon = campaign.platform === "Facebook" ? Globe : campaign.platform === "Instagram" ? Camera : Play;
-
                       return (
                         <tr key={campaign.id} className={`border-b border-border last:border-b-0 hover:bg-muted/50 transition-colors ${index % 2 === 0 ? "bg-card" : "bg-muted/20"}`}>
                           <td className="px-4 py-3 text-foreground font-medium">{campaign.campaign}</td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
                               <div className="p-1.5 rounded-lg bg-[hsl(var(--color-teal))]/10">
-                                <Icon size={14} className="text-[hsl(var(--color-teal))]" />
+                                <PlatformLogo platform={campaign.platform} />
                               </div>
                               <span className="text-foreground font-medium">{campaign.platform}</span>
                             </div>

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useLocation } from "react-router";
-import { Facebook, Instagram, Youtube, Loader2, X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
+import PlatformLogo from "./PlatformLogo";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { accounts, type Account } from "@/data/mockData";
@@ -22,14 +23,6 @@ interface AdAccountsTableProps {
   // The /ad-accounts page has its own heading, so it hides this one.
   hideHeader?: boolean;
 }
-
-const platformIcon = (platform: Account["platform"]) => {
-  switch (platform) {
-    case "Facebook": return <Facebook size={14} />;
-    case "Instagram": return <Instagram size={14} />;
-    case "YouTube": return <Youtube size={14} />;
-  }
-};
 
 const ctrPill = (ctr: number) => {
   let classes = "rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-medium inline-block";
@@ -252,7 +245,7 @@ const AdAccountsTable = ({ searchQuery, hideHeader = false }: AdAccountsTablePro
                 >
                   <td className="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-300">
                     <div className="flex items-center gap-2">
-                      <span className="bg-neutral-100 dark:bg-neutral-800 p-1.5 rounded-md">{platformIcon(account.platform)}</span>
+                      <span className="bg-neutral-100 dark:bg-neutral-800 p-1.5 rounded-md"><PlatformLogo platform={account.platform} /></span>
                       <span className="text-sm font-medium text-neutral-900 dark:text-neutral-100">{account.platform}</span>
                     </div>
                   </td>
