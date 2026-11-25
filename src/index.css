@@ -7,21 +7,21 @@
     font-family: 'Inter', sans-serif;
 
     /* Brand */
-    --color-teal: 172.9 55.1% 27.1%; /* #1F6B62, never text on the background */
-    --color-lime: 73.2 65.6% 64.7%; /* #C6E06A, same as dark --primary */
+    --color-teal: 174 100% 14%;
+    --color-lime: 71 91.1% 82.4%; /* #ECFBA9, the landing page lime */
     --color-offwhite: 0 0% 99%;
     --color-nearblack: 0 0% 2%;
 
     /* Semantic — Light Mode */
-    --background: 90 20% 98%; /* #FAFBF9 */
+    --background: 0 0% 99%;
     --foreground: 0 0% 2%;
     --sidebar-bg: 0 0% 96%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 2%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 173.7 73.1% 20.4%;
-    --primary: 173.7 73.1% 20.4%; /* #0E5A52 */
+    --ring: 174 100% 14%;
+    --primary: 174 100% 14%;
     --primary-foreground: 74 60% 55%;
     --accent: 74 60% 55%;
     --accent-foreground: 0 0% 2%;
@@ -68,29 +68,29 @@
     --sidebar-ring: 174 100% 14%;
   }
 
-  /* Palette A "Evergreen Signal". Lime (--primary) is the single accent; --accent is a
-     neutral hover surface, as shadcn components use it. */
+  /* Dark: neutral near-black surfaces. Lime (--primary, the landing page lime) is the single
+     accent; --accent is a neutral hover surface, as shadcn components use it. */
   .dark {
-    --background: 165 15.4% 5.1%; /* #0B0F0E */
-    --foreground: 140 15.8% 96.3%; /* #F4F7F5 */
+    --background: 0 0% 4%;
+    --foreground: 0 0% 99%;
     --sidebar-bg: 174 100% 14%;
-    --card: 160 14.3% 8.2%; /* #121816 */
-    --card-foreground: 140 15.8% 96.3%;
-    --border: 162 11.6% 16.9%; /* #26302D */
-    --input: 160 6.5% 36.1%; /* #56625E, 3:1 for field outlines */
-    --ring: 73.2 65.6% 64.7%;
-    --primary: 73.2 65.6% 64.7%; /* #C6E06A */
-    --primary-foreground: 162.9 24.1% 5.7%; /* #0B1210 */
-    --accent: 165 12.5% 12.5%; /* #1C2422 */
-    --accent-foreground: 140 15.8% 96.3%;
-    --secondary: 170 12% 9.8%;
-    --secondary-foreground: 140 15.8% 96.3%;
-    --muted: 170 12% 9.8%; /* #161C1B */
-    --muted-foreground: 158.2 5.8% 62.5%; /* #9AA5A1 */
-    --popover: 160 14.3% 8.2%;
-    --popover-foreground: 140 15.8% 96.3%;
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 99%;
+    --border: 215 14% 12%;
+    --input: 0 0% 37%; /* #5E5E5E, 3:1 for field outlines */
+    --ring: 71 91.1% 82.4%;
+    --primary: 71 91.1% 82.4%; /* #ECFBA9 */
+    --primary-foreground: 0 0% 2%;
+    --accent: 0 0% 12%; /* #1F1F1F, a step lighter than the card */
+    --accent-foreground: 0 0% 99%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 99%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 60%;
+    --popover: 0 0% 7%;
+    --popover-foreground: 0 0% 99%;
     --destructive: 2.4 83.3% 64.7%; /* #F0605A */
-    --destructive-foreground: 162.9 24.1% 5.7%; /* dark text: white fails AA on #F0605A */
+    --destructive-foreground: 162.9 24.1% 5.7%; /* #0B1210: white fails AA on #F0605A */
 
     /* Charts */
     --chart-1: 73.2 65.6% 64.7%; /* #C6E06A */
