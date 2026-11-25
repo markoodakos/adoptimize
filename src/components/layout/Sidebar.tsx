@@ -12,6 +12,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 // Desktop only: whether the sidebar is collapsed to icons. Listed on /privacy (section 7).
 const COLLAPSED_KEY = "adoptimize-sidebar-collapsed";
 
+// The ring-and-arrow mark from the logo SVG, drawn in the current text color.
+const LogoMark = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 93 93" fill="currentColor" role="img" aria-label="AdOptimize" className={className}>
+    <path d="M0.893555 40.3701C4.18325 15.234 27.2212 -2.43445 52.3506 0.90625C77.4801 4.24714 95.1851 27.3325 91.8955 52.4688C88.6058 77.6048 65.5678 95.2732 40.4385 91.9326C15.3089 88.5918 -2.39607 65.5064 0.893555 40.3701ZM51.5723 6.85547C29.7275 3.95131 9.70046 19.3105 6.84082 41.1611C3.98133 63.0117 19.3721 83.0792 41.2168 85.9834C63.0615 88.8875 83.0886 73.5283 85.9482 51.6777C88.8077 29.8272 73.4169 9.75965 51.5723 6.85547Z" />
+    <path d="M76.5322 25.1139L42.023 28.133L61.8922 56.5093L76.5322 25.1139ZM11 71L12.7207 73.4575L56.1358 43.0579L54.4151 40.6004L52.6943 38.143L9.27927 68.5425L11 71Z" />
+  </svg>
+);
+
 const readCollapsed = () => {
   try {
     return localStorage.getItem(COLLAPSED_KEY) === "1";
@@ -85,19 +93,18 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
         />
       )}
 
-      {/* Sidebar panel: the demo banner's primary/5 tint, laid over the background so the
-          mobile drawer stays opaque */}
+      {/* Sidebar panel: same solid near-black as the page, thin right border */}
       <aside
         className={`
           fixed inset-y-0 left-0 z-50 lg:static lg:shrink-0
           w-[280px] ${collapsed ? "lg:w-[68px] lg:px-3" : "lg:w-[210px]"}
-          bg-background [background-image:linear-gradient(hsl(var(--primary)/0.05),hsl(var(--primary)/0.05))]
+          bg-background
           shadow-2xl lg:shadow-none
           flex flex-col
           transition-[transform,width] duration-300
           ease-in-out
           lg:translate-x-0
-          border-r border-primary/20
+          border-r border-border
           p-6 px-4 overflow-y-auto
           ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
@@ -118,7 +125,7 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
             className={`h-7 w-auto object-contain object-left ${whenCollapsed("lg:hidden")}`}
           />
           {collapsed && (
-            <img src="/adoptimize_favicon_32.png" alt="AdOptimize" className="hidden lg:block h-7 w-7" />
+            <LogoMark className="hidden lg:block h-7 w-7 text-primary" />
           )}
         </div>
 
@@ -141,8 +148,8 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
                       font-medium transition-colors
                       ${whenCollapsed("lg:justify-center")}
                       ${isActive
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+                        ? "bg-accent text-primary"
+                        : "text-muted-foreground hover:bg-accent hover:text-foreground"
                       }
                     `}
                   >
@@ -178,7 +185,7 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
         <button
           onClick={toggleCollapsed}
           aria-expanded={!collapsed}
-          className={`hidden lg:flex mt-auto w-full items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-primary/5 hover:text-foreground transition-colors ${whenCollapsed("lg:justify-center")}`}
+          className={`hidden lg:flex mt-auto w-full items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors ${whenCollapsed("lg:justify-center")}`}
         >
           {collapsed ? (
             <PanelLeftOpen size={18} className="flex-shrink-0" />
