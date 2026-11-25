@@ -15,17 +15,17 @@ const getStrength = (pwd: string) => {
 
 const strengthLabels: Record<number, { text: string; className: string }> = {
   0: { text: "", className: "" },
-  1: { text: "Weak", className: "text-red-500" },
-  2: { text: "Fair", className: "text-amber-500" },
-  3: { text: "Good", className: "text-[hsl(var(--color-lime))]" },
-  4: { text: "Strong", className: "text-[hsl(var(--color-teal))]" },
+  1: { text: "Weak", className: "text-destructive" },
+  2: { text: "Fair", className: "text-warning" },
+  3: { text: "Good", className: "text-primary" },
+  4: { text: "Strong", className: "text-success" },
 };
 
 const strengthColors: Record<number, string> = {
-  1: "#ef4444",
-  2: "#f59e0b",
-  3: "hsl(var(--color-lime))",
-  4: "hsl(var(--color-teal))",
+  1: "hsl(var(--destructive))",
+  2: "hsl(var(--warning))",
+  3: "hsl(var(--primary))",
+  4: "hsl(var(--success))",
 };
 
 const SignupPage = () => {
@@ -197,7 +197,7 @@ const SignupPage = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -213,7 +213,7 @@ const SignupPage = () => {
                           strength >= level ? strengthColors[level] : undefined,
                       }}
                       className={`flex-1 h-1 rounded-full transition-colors duration-300 ${
-                        strength >= level ? "" : "bg-neutral-200 dark:bg-neutral-700"
+                        strength >= level ? "" : "bg-muted-foreground/30"
                       }`}
                     />
                   ))}
