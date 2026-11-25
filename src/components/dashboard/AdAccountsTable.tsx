@@ -209,17 +209,17 @@ const AdAccountsTable = ({ searchQuery, hideHeader = false }: AdAccountsTablePro
     <div>
       {/* Section Header */}
       {!hideHeader && (
-        <h2 className="font-bold text-lg text-neutral-900 dark:text-neutral-100 mb-4">Ad Accounts</h2>
+        <h2 className="font-bold text-lg text-foreground mb-4">Ad Accounts</h2>
       )}
 
       {/* Table Card */}
-      <div className="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-100 dark:border-neutral-800 w-full overflow-hidden">
+      <div className="bg-card rounded-xl border border-border w-full overflow-hidden">
         <div className="overflow-x-auto w-full">
           <table className="min-w-[640px] w-full">
             <thead>
-              <tr className="bg-neutral-50 dark:bg-neutral-800/60 border-b border-neutral-100 dark:border-neutral-800">
+              <tr className="bg-muted/50 border-b border-border">
                 {["Platform", "Account", "Campaigns", "Spend", "CTR", "Status", "Actions"].map((h) => (
-                  <th key={h} className={`text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wide px-4 py-3 text-left${h === "Actions" ? " min-w-[100px]" : ""}`}>
+                  <th key={h} className={`text-xs font-medium text-muted-foreground uppercase tracking-wide px-4 py-3 text-left${h === "Actions" ? " min-w-[100px]" : ""}`}>
                     {h}
                   </th>
                 ))}
@@ -228,7 +228,7 @@ const AdAccountsTable = ({ searchQuery, hideHeader = false }: AdAccountsTablePro
             <tbody>
               {filteredAccounts.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-sm text-neutral-400 dark:text-neutral-500">
+                  <td colSpan={7} className="px-4 py-12 text-center text-sm text-muted-foreground">
                     No accounts found matching your search.
                   </td>
                 </tr>
@@ -237,28 +237,28 @@ const AdAccountsTable = ({ searchQuery, hideHeader = false }: AdAccountsTablePro
                 <tr
                   key={account.id}
                   className={`
-                    ${index % 2 === 0 ? "bg-neutral-50 dark:bg-neutral-800/40" : "bg-white dark:bg-neutral-900"}
-                    hover:bg-neutral-100 dark:hover:bg-neutral-800/70
-                    ${index === filteredAccounts.length - 1 ? "border-b-0" : "border-b border-neutral-100 dark:border-neutral-800"}
+                    ${index % 2 === 0 ? "bg-muted/30" : "bg-card"}
+                    hover:bg-muted/60
+                    ${index === filteredAccounts.length - 1 ? "border-b-0" : "border-b border-border"}
                     transition-colors duration-150
                   `}
                 >
-                  <td className="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-300">
+                  <td className="px-4 py-3 text-sm text-foreground/80">
                     <div className="flex items-center gap-2">
-                      <span className="bg-neutral-100 dark:bg-neutral-800 p-1.5 rounded-md"><PlatformLogo platform={account.platform} /></span>
-                      <span className="text-sm font-medium text-neutral-900 dark:text-neutral-100">{account.platform}</span>
+                      <span className="bg-muted p-1.5 rounded-md"><PlatformLogo platform={account.platform} /></span>
+                      <span className="text-sm font-medium text-foreground">{account.platform}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-300">
+                  <td className="px-4 py-3 text-sm text-foreground/80">
                     <span>{account.account}</span>
                     {edits[account.id] && (
-                      <span className="ml-2 rounded-[var(--radius-pill)] bg-[hsl(var(--color-teal))]/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[hsl(var(--color-teal))] dark:bg-[hsl(var(--color-lime))]/15 dark:text-[hsl(var(--color-lime))]">
+                      <span className="ml-2 rounded-[var(--radius-pill)] bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-primary">
                         Edited
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-300">{account.campaigns}</td>
-                  <td className="px-4 py-3 text-sm font-medium text-neutral-900 dark:text-neutral-100">{formatSpend(account.spend)}</td>
+                  <td className="px-4 py-3 text-sm text-foreground/80">{account.campaigns}</td>
+                  <td className="px-4 py-3 text-sm font-medium text-foreground">{formatSpend(account.spend)}</td>
                   <td className="px-4 py-3 text-sm">{ctrPill(ctrPercent(account))}</td>
                   <td className="px-4 py-3 text-sm">{statusPill(account.status)}</td>
                   <td className="px-4 py-3 text-sm min-w-[100px]">
@@ -303,39 +303,37 @@ const AdAccountsTable = ({ searchQuery, hideHeader = false }: AdAccountsTablePro
           <div className="fixed inset-0 z-50 flex items-center justify-center">
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setModal(null)} />
             <div
-              className="relative z-10 w-full max-w-lg mx-4 rounded-2xl bg-[hsl(var(--color-teal))] text-white shadow-2xl overflow-hidden"
+              className="relative z-10 w-full max-w-lg mx-4 rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-border">
                 <h3 className="text-base font-semibold">
                   AI Recommendations — {modal.accountName}
                 </h3>
-                <button onClick={() => setModal(null)} className="text-white/50 hover:text-white/90 transition-colors cursor-pointer">
+                <button onClick={() => setModal(null)} className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                   <X size={18} />
                 </button>
               </div>
-              <div className="px-6 py-5 max-h-[60vh] overflow-y-auto space-y-2 text-sm leading-relaxed text-white/90">
+              <div className="px-6 py-5 max-h-[60vh] overflow-y-auto space-y-2 text-sm leading-relaxed text-popover-foreground/90">
                 {modal.content.split("\n").map((line, i) => {
                   const isNumbered = /^\d+\./.test(line.trim());
                   return (
-                    <p key={i} className={isNumbered ? "font-medium text-[hsl(var(--color-lime))]" : ""}>
+                    <p key={i} className={isNumbered ? "font-medium text-primary" : ""}>
                       {line}
                     </p>
                   );
                 })}
               </div>
-              <div className="px-6 py-4 border-t flex justify-end gap-3" style={{ borderColor: "#00454A" }}>
+              <div className="px-6 py-4 border-t border-border flex justify-end gap-3">
                 <button
                   onClick={handleCopy}
-                  className="text-sm px-4 py-2 rounded-lg font-medium transition-opacity hover:opacity-80"
-                  style={{ background: "#ECFBA9", color: "#00454A" }}
+                  className="text-sm px-4 py-2 rounded-lg font-medium bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   {copied ? "Copied!" : "Copy"}
                 </button>
                 <button
                   onClick={() => setModal(null)}
-                  className="text-sm px-4 py-2 rounded-lg font-medium transition-opacity hover:opacity-80"
-                  style={{ background: "#00454A", color: "#ECFBA9" }}
+                  className="text-sm px-4 py-2 rounded-lg font-medium border border-border text-foreground transition-colors hover:bg-accent"
                 >
                   Close
                 </button>

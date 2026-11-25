@@ -48,8 +48,8 @@ const StatCard = ({ icon: Icon, value, label, sub, badge }: StatCardProps) => {
   return (
     <div className="bg-card text-card-foreground rounded-[var(--radius-card)] shadow-card p-5 flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <div className="p-2 w-fit">
-          <Icon size={18} className="text-teal" />
+        <div className="p-2 w-fit rounded-lg bg-primary/10">
+          <Icon size={18} className="text-primary" />
         </div>
         {badge && (
           <span

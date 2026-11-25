@@ -51,7 +51,7 @@ const NotificationsPanel = ({ isOpen, onClose, notifications, onMarkAllRead }: N
             </button>
             <button
               onClick={onClose}
-              className="text-neutral-400 dark:text-neutral-500 hover:text-foreground dark:hover:bg-lime dark:hover:text-accent-foreground rounded p-0.5 transition-colors"
+              className="text-muted-foreground hover:text-foreground hover:bg-accent rounded p-0.5 transition-colors"
             >
               <X size={16} />
             </button>
@@ -63,21 +63,9 @@ const NotificationsPanel = ({ isOpen, onClose, notifications, onMarkAllRead }: N
           {notifications.map((n) => (
             <div
               key={n.id}
-              className={`px-4 py-3 border-b border-border last:border-b-0 ${
-                !n.read ? "bg-primary/5" : ""
+              className={`px-4 py-3 border-b border-border last:border-b-0 border-l-[3px] ${
+                n.read ? "border-l-transparent opacity-45" : "border-l-primary bg-primary/5"
               }`}
-              style={{
-                borderColor: "#00454A",
-                opacity: n.read ? 0.45 : 1,
-                borderLeft: n.read
-                  ? "3px solid transparent"
-                  : `3px solid ${
-                      document.documentElement
-                        .classList.contains("dark")
-                        ? "#ECFBA9"
-                        : "#00454A"
-                    }`
-              }}
             >
               <p className="text-sm text-foreground">{n.message}</p>
               <span className="text-xs text-muted-foreground mt-1 block">{n.time}</span>

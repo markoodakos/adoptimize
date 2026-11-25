@@ -36,22 +36,22 @@ const ConnectAccountModal = ({ isOpen, onClose }: ConnectAccountModalProps) => {
       <div className="fixed inset-0 z-50 flex items-center justify-center">
         <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleClose} />
         <div
-          className="relative z-10 w-full max-w-md mx-4 rounded-2xl bg-[hsl(var(--color-teal))] text-foreground shadow-2xl overflow-hidden"
+          className="relative z-10 w-full max-w-md mx-4 rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl overflow-hidden"
           onClick={(e) => e.stopPropagation()}>
           
           {/* Header */}
           <div className="flex items-start justify-between px-6 pt-6 pb-2">
             <div>
-              <h3 className="text-lg font-semibold text-[hsl(var(--color-offwhite))]">
+              <h3 className="text-lg font-semibold text-popover-foreground">
                 Connect Ad Account
               </h3>
-              <p className="text-sm text-[hsl(var(--color-offwhite))] opacity-70 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 Choose a platform to connect your advertising account
               </p>
             </div>
             <button
               onClick={handleClose}
-              className="text-[hsl(var(--color-offwhite))] opacity-50 hover:opacity-90 transition-opacity cursor-pointer">
+              className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
               
               <X size={18} />
             </button>
@@ -66,30 +66,16 @@ const ConnectAccountModal = ({ isOpen, onClose }: ConnectAccountModalProps) => {
                 <button
                   key={platform.id}
                   onClick={() => handleTileClick(platform.label, platform.id)}
-                  className="relative flex flex-col items-center justify-center gap-3 rounded-xl py-6 px-4 transition-all duration-200 cursor-pointer"
-                  style={{
-                    background: "rgba(0, 69, 74, 0.15)",
-                    border: isActive ? "1px solid #ECFBA9" : "1px solid #00454A"
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isActive) {
-                      (e.currentTarget as HTMLButtonElement).style.borderColor = "#00454A";
-                      (e.currentTarget as HTMLButtonElement).style.background = "rgba(0, 69, 74, 0.30)";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isActive) {
-                      (e.currentTarget as HTMLButtonElement).style.borderColor = "#00454A";
-                      (e.currentTarget as HTMLButtonElement).style.background = "rgba(0, 69, 74, 0.15)";
-                    }
-                  }}>
+                  className={`relative flex flex-col items-center justify-center gap-3 rounded-xl border bg-muted/50 py-6 px-4 transition-all duration-200 cursor-pointer ${
+                    isActive ? "border-primary" : "border-border hover:bg-accent"
+                  }`}>
                   
-                  <Icon size={28} className="text-[hsl(var(--color-lime))]" />
-                  <span className="text-xs font-medium text-[hsl(var(--color-offwhite))]">
+                  <Icon size={28} className="text-primary" />
+                  <span className="text-xs font-medium text-popover-foreground">
                     {platform.label}
                   </span>
                   {isActive &&
-                  <span className="absolute top-2 right-2 text-[9px] font-bold uppercase tracking-wide bg-[hsl(var(--color-lime))] text-[hsl(var(--color-teal))] rounded-full px-2 py-0.5">
+                  <span className="absolute top-2 right-2 text-[9px] font-bold uppercase tracking-wide bg-primary text-primary-foreground rounded-full px-2 py-0.5">
                       Soon
                     </span>
                   }
@@ -99,7 +85,7 @@ const ConnectAccountModal = ({ isOpen, onClose }: ConnectAccountModalProps) => {
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-4 border-t flex justify-end" style={{ borderColor: "#00454A" }}>
+          <div className="px-6 py-4 border-t border-border flex justify-end">
             
 
 
