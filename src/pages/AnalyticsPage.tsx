@@ -13,6 +13,7 @@ import {
   ResponsiveContainer
 } from "recharts";
 import { ctrData, initialNotifications } from "@/data/mockData";
+import ChartTooltip from "@/components/dashboard/ChartTooltip";
 
 const dateOptions = ["Last 7 days", "Last 30 days", "Last 90 days", "This year"];
 
@@ -43,39 +44,6 @@ const statCards = [
   { label: "Avg. CTR", value: "3.8%", trend: "+0.4% vs last period", variant: "success" },
   { label: "Total Conversions", value: "1,840", trend: "+15% vs last period", variant: "success" },
 ];
-
-const CTRCustomTooltip = ({ active, payload, label }: any) => {
-  if (!active || !payload?.length) return null;
-  return (
-    <div style={{
-      background: "#1a0e00",
-      border: "1px solid #f97316",
-      borderRadius: "8px",
-      padding: "10px 14px",
-      fontSize: "13px",
-      color: "#FCFCFC",
-      boxShadow: "0 4px 12px rgba(249,115,22,0.15)"
-    }}>
-      <p style={{
-        color: "#f97316",
-        fontWeight: 600,
-        fontSize: 13,
-        margin: "0 0 4px 0"
-      }}>
-        {label}
-      </p>
-      {payload.map((entry: any, index: number) => (
-        <p key={index} style={{
-          color: "rgba(252,252,252,0.85)",
-          fontSize: 12,
-          margin: "2px 0"
-        }}>
-          {entry.name}: {entry.value}%
-        </p>
-      ))}
-    </div>
-  );
-};
 
 const AnalyticsPage = () => {
   const { toast } = useToast();
@@ -170,10 +138,13 @@ const AnalyticsPage = () => {
                 <ResponsiveContainer width="100%" height={260}>
                   <AreaChart data={impressionsData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="day" tickFormatter={(v: string, i: number) => i % 5 === 0 ? v : ""} axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
-                    <YAxis tickFormatter={(v: number) => v >= 1000 ? `${v / 1000}K` : String(v)} axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Area type="monotone" dataKey="value" stroke="hsl(174, 100%, 14%)" fill="hsl(174, 100%, 14%)" fillOpacity={0.1} strokeWidth={2} name="Impressions" />
+                    <XAxis dataKey="day" tickFormatter={(v: string, i: number) => i % 5 === 0 ? v : ""} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
+                    <YAxis tickFormatter={(v: number) => v >= 1000 ? `${v / 1000}K` : String(v)} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
+                    <Tooltip
+                      content={<ChartTooltip formatValue={(v) => Number(v).toLocaleString()} />}
+                      cursor={{ stroke: "hsl(var(--border))" }}
+                    />
+                    <Area type="monotone" dataKey="value" stroke="hsl(var(--chart-1))" fill="hsl(var(--chart-1))" fillOpacity={0.1} strokeWidth={2} name="Impressions" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -185,13 +156,16 @@ const AnalyticsPage = () => {
                 <ResponsiveContainer width="100%" height={260}>
                   <BarChart data={ctrData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
-                    <YAxis tickFormatter={(v: number) => `${v}%`} domain={[0, 6]} axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
-                    <Tooltip content={<CTRCustomTooltip />} cursor={{ fill: "rgba(249,115,22,0.08)" }} />
+                    <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
+                    <YAxis tickFormatter={(v: number) => `${v}%`} domain={[0, 6]} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
+                    <Tooltip
+                      content={<ChartTooltip formatValue={(v) => `${v}%`} />}
+                      cursor={{ fill: "hsl(var(--muted))", fillOpacity: 0.5 }}
+                    />
                     <Legend />
-                    <Bar dataKey="facebook" fill="hsl(174, 100%, 14%)" radius={[4, 4, 0, 0]} name="Facebook" />
-                    <Bar dataKey="instagram" fill="hsl(74, 92%, 82%)" radius={[4, 4, 0, 0]} name="Instagram" />
-                    <Bar dataKey="youtube" fill="hsl(38, 92%, 50%)" radius={[4, 4, 0, 0]} name="YouTube" />
+                    <Bar dataKey="facebook" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} name="Facebook" />
+                    <Bar dataKey="instagram" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} name="Instagram" />
+                    <Bar dataKey="youtube" fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} name="YouTube" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
