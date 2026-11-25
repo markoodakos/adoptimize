@@ -63,7 +63,7 @@ const CampaignsPage = () => {
               <div className="relative" ref={filterRef}>
                 <button
                   onClick={() => setFilterOpen(prev => !prev)}
-                  className="flex items-center gap-2 border border-neutral-200 dark:border-neutral-700 rounded-lg px-4 py-2 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+                  className="flex items-center gap-2 border border-border rounded-lg px-4 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                 >
                   <Filter size={16} />
                   {activeFilter === "All Platforms" ? "Filter" : `Filter: ${activeFilter}`}
@@ -79,8 +79,8 @@ const CampaignsPage = () => {
                         }}
                         className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
                           activeFilter === platform
-                            ? "bg-[hsl(var(--color-teal))]/10 text-[hsl(var(--color-teal))] font-medium"
-                            : "text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                            ? "bg-accent text-primary font-medium"
+                            : "text-foreground hover:bg-accent"
                         }`}
                       >
                         {platform}
@@ -114,7 +114,7 @@ const CampaignsPage = () => {
                           <td className="px-4 py-3 text-foreground font-medium">{campaign.campaign}</td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <div className="p-1.5 rounded-lg bg-[hsl(var(--color-teal))]/10">
+                              <div className="p-1.5 rounded-lg bg-muted">
                                 <PlatformLogo platform={campaign.platform} />
                               </div>
                               <span className="text-foreground font-medium">{campaign.platform}</span>

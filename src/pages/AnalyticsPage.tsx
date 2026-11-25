@@ -86,7 +86,7 @@ const AnalyticsPage = () => {
               <div className="relative" ref={dateRef}>
                 <button
                   onClick={() => setDateOpen(prev => !prev)}
-                  className="flex items-center gap-2 border border-neutral-200 dark:border-neutral-700 rounded-lg px-4 py-2 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+                  className="flex items-center gap-2 border border-border rounded-lg px-4 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                 >
                   <Calendar size={16} />
                   {dateRange}
@@ -106,8 +106,8 @@ const AnalyticsPage = () => {
                         }}
                         className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
                           dateRange === option
-                            ? "bg-[hsl(var(--color-teal))]/10 text-[hsl(var(--color-teal))] font-medium"
-                            : "text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                            ? "bg-accent text-primary font-medium"
+                            : "text-foreground hover:bg-accent"
                         }`}
                       >
                         {option}
