@@ -299,7 +299,7 @@ the technical and strategic side of digital
 advertising. AdOptimize is designed to be 
 the tool that was always missing.
 
-🔗 [LinkedIn](https://linkedin.com/in/markoodak)
+🔗 [LinkedIn](https://www.linkedin.com/in/marko-odak-a229a9381/)
 🐙 [GitHub](https://github.com/markoodakos)
 
 ---
