@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import Sidebar from "@/components/layout/Sidebar";
 import TopBar from "@/components/layout/TopBar";
 import ConnectAccountModal from "@/components/dashboard/ConnectAccountModal";
 import SupportModal from "@/components/layout/SupportModal";
 import NotificationsPanel from "@/components/layout/NotificationsPanel";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { Sun, Moon } from "lucide-react";
 import { initialNotifications } from "@/data/mockData";
 import { isDarkTheme, setTheme } from "@/lib/theme";
@@ -24,7 +26,13 @@ const SettingsPage = () => {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
   };
   const { profile } = useAuth();
+  const navigate = useNavigate();
   const [isDark, setIsDark] = useState(isDarkTheme);
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    navigate("/login");
+  };
 
   const toggleTheme = () => {
     const next = !isDarkTheme();
@@ -89,11 +97,28 @@ const SettingsPage = () => {
                 </div>
               </div>
 
+              {/* Account */}
+              <div className="bg-card rounded-xl border border-border p-6">
+                <h2 className="font-semibold text-base text-foreground mb-4">Account</h2>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Sign out</p>
+                    <p className="text-xs text-muted-foreground">Sign out of your AdOptimize account</p>
+                  </div>
+                  <button
+                    onClick={handleSignOut}
+                    className="border border-border rounded-lg px-4 py-2 text-sm text-foreground hover:bg-accent transition-colors"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              </div>
+
               {/* Danger Zone */}
               <div className="bg-card rounded-xl border border-destructive/30 p-6">
                 <h2 className="font-semibold text-base text-destructive mb-4">Danger Zone</h2>
                 {/* Deletion is handled by email (matches /privacy section 8); self-serve deletion needs a
-                    backend step. Sign out is in the sidebar. */}
+                    backend step. */}
                 <div className="flex justify-between items-center gap-4">
                   <div>
                     <p className="text-sm font-medium text-foreground">Delete account</p>

@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import SettingsPage from "./SettingsPage";
 import { profilesQuery, subscription, userSession } from "@/test/supabaseMock";
@@ -50,9 +50,21 @@ describe("Settings danger zone", () => {
     expect(link.getAttribute("href")).not.toMatch(/pat|example/i);
   });
 
-  it("keeps sign out in the sidebar only", async () => {
+  it("shows Sign out in the sidebar and in the Account section", async () => {
     await renderPage();
     expect(await screen.findByText("Pat Lee")).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: "Sign out" })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Account" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Sign out" })).toHaveLength(2);
+  });
+
+  it("signs out from the Account section", async () => {
+    signOut.mockResolvedValue({ error: null });
+    await renderPage();
+
+    const buttons = await screen.findAllByRole("button", { name: "Sign out" });
+    const settingsButton = buttons.find((b) => b.textContent === "Sign out");
+    fireEvent.click(settingsButton!);
+
+    await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1));
   });
 });
