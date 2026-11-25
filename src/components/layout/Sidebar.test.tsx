@@ -124,6 +124,16 @@ describe("Sidebar collapse", () => {
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Overview" }).getAttribute("aria-current")).toBe("page");
   });
+
+  it("shows no tooltip on a collapsed item", async () => {
+    localStorage.setItem(KEY, "1");
+    await renderAt("/dashboard", <Sidebar isOpen onClose={() => {}} />);
+
+    const item = screen.getByRole("button", { name: "Campaigns" });
+    fireEvent.pointerMove(item);
+    fireEvent.focus(item);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
 });
 
 describe("StatCards greeting", () => {

@@ -7,7 +7,6 @@ import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { signInPath } from "@/lib/returnTo";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 // Desktop only: whether the sidebar is collapsed to icons. Listed on /privacy (section 7).
 const COLLAPSED_KEY = "adoptimize-sidebar-collapsed";
@@ -84,7 +83,7 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
   }, []);
 
   return (
-    <TooltipProvider delayDuration={150}>
+    <>
       {/* Backdrop — below lg only */}
       {isOpen && (
         <div
@@ -134,34 +133,28 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (
-              <Tooltip key={item.path}>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => {
-                      navigate(item.path);
-                      if (window.innerWidth < 1024) onClose();
-                    }}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`
-                      w-full flex items-center gap-3
-                      px-3 py-2.5 rounded-lg text-sm
-                      font-medium transition-colors
-                      ${whenCollapsed("lg:justify-center")}
-                      ${isActive
-                        ? "bg-accent text-primary"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                      }
-                    `}
-                  >
-                    <item.icon size={18} className="flex-shrink-0" />
-                    <span className={whenCollapsed("lg:sr-only")}>{item.label}</span>
-                  </button>
-                </TooltipTrigger>
-                {/* Labels are hidden only when collapsed on desktop */}
-                {collapsed && (
-                  <TooltipContent side="right" className="hidden lg:block">{item.label}</TooltipContent>
-                )}
-              </Tooltip>
+              <button
+                key={item.path}
+                onClick={() => {
+                  navigate(item.path);
+                  if (window.innerWidth < 1024) onClose();
+                }}
+                aria-current={isActive ? "page" : undefined}
+                className={`
+                  w-full flex items-center gap-3
+                  px-3 py-2.5 rounded-lg text-sm
+                  font-medium transition-colors
+                  ${whenCollapsed("lg:justify-center")}
+                  ${isActive
+                    ? "bg-accent text-primary"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  }
+                `}
+              >
+                <item.icon size={18} className="flex-shrink-0" />
+                {/* Collapsed on desktop: visually hidden, still the button's accessible name */}
+                <span className={whenCollapsed("lg:sr-only")}>{item.label}</span>
+              </button>
             );
           })}
         </nav>
@@ -244,7 +237,7 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
           )}
         </div>
       </aside>
-    </TooltipProvider>
+    </>
   );
 };
 
