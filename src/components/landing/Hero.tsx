@@ -204,8 +204,10 @@ const Hero = () => {
         {/* RIGHT COLUMN */}
         <div className="hero-right" style={{ display: "flex", justifyContent: "center" }}>
           <img
-            src="/images/myHero-image.png"
+            src="/images/myHero-image.webp"
             alt="AdOptimize Dashboard"
+            width={1304}
+            height={728}
             style={{
               maxWidth: "520px",
               width: "100%",
