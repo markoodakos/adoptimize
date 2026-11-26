@@ -24,6 +24,22 @@ interface AdAccountsTableProps {
   hideHeader?: boolean;
 }
 
+// Fixed table layout with an even spread: text columns left-aligned, every other column
+// centered (header and cells alike), numbers with tabular figures. Narrow screens scroll the
+// table sideways (min width) and text cells stay on one line.
+const TEXT = "text-left truncate";
+const NUMERIC = "text-center whitespace-nowrap tabular-nums";
+const CENTERED = "text-center whitespace-nowrap";
+const COLUMNS = [
+  { label: "Platform", align: TEXT, width: "18%" },
+  { label: "Account", align: TEXT, width: "22%" },
+  { label: "Campaigns", align: NUMERIC, width: "12%" },
+  { label: "Spend", align: NUMERIC, width: "12%" },
+  { label: "CTR", align: NUMERIC, width: "10%" },
+  { label: "Status", align: CENTERED, width: "12%" },
+  { label: "Actions", align: CENTERED, width: "14%" },
+];
+
 const ctrPill = (ctr: number) => {
   let classes = "rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-medium inline-block";
   if (ctr > 3) classes += " bg-success/15 text-success";
@@ -215,12 +231,17 @@ const AdAccountsTable = ({ searchQuery, hideHeader = false }: AdAccountsTablePro
       {/* Table Card */}
       <div className="bg-card rounded-xl border border-border w-full overflow-hidden">
         <div className="overflow-x-auto w-full">
-          <table className="min-w-[640px] w-full">
+          <table className="table-fixed min-w-[980px] w-full">
+            <colgroup>
+              {COLUMNS.map(({ label, width }) => (
+                <col key={label} style={{ width }} />
+              ))}
+            </colgroup>
             <thead>
               <tr className="bg-muted/50 border-b border-border">
-                {["Platform", "Account", "Campaigns", "Spend", "CTR", "Status", "Actions"].map((h) => (
-                  <th key={h} className={`text-xs font-medium text-muted-foreground uppercase tracking-wide px-4 py-3 text-left${h === "Actions" ? " min-w-[100px]" : ""}`}>
-                    {h}
+                {COLUMNS.map(({ label, align }) => (
+                  <th key={label} className={`text-xs font-medium text-muted-foreground uppercase tracking-wide px-4 py-3 ${align}`}>
+                    {label}
                   </th>
                 ))}
               </tr>
@@ -243,13 +264,13 @@ const AdAccountsTable = ({ searchQuery, hideHeader = false }: AdAccountsTablePro
                     transition-colors duration-150
                   `}
                 >
-                  <td className="px-4 py-3 text-sm text-foreground/80">
+                  <td className={`px-4 py-3 text-sm text-foreground/80 ${TEXT}`}>
                     <div className="flex items-center gap-2">
                       <span className="bg-muted p-1.5 rounded-md"><PlatformLogo platform={account.platform} /></span>
                       <span className="text-sm font-medium text-foreground">{account.platform}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-foreground/80">
+                  <td className={`px-4 py-3 text-sm text-foreground/80 ${TEXT}`}>
                     <span>{account.account}</span>
                     {edits[account.id] && (
                       <span className="ml-2 rounded-[var(--radius-pill)] bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-primary">
@@ -257,15 +278,15 @@ const AdAccountsTable = ({ searchQuery, hideHeader = false }: AdAccountsTablePro
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-sm text-foreground/80">{account.campaigns}</td>
-                  <td className="px-4 py-3 text-sm font-medium text-foreground">{formatSpend(account.spend)}</td>
-                  <td className="px-4 py-3 text-sm">{ctrPill(ctrPercent(account))}</td>
-                  <td className="px-4 py-3 text-sm">{statusPill(account.status)}</td>
-                  <td className="px-4 py-3 text-sm min-w-[100px]">
+                  <td className={`px-4 py-3 text-sm text-foreground/80 ${NUMERIC}`}>{account.campaigns}</td>
+                  <td className={`px-4 py-3 text-sm font-medium text-foreground ${NUMERIC}`}>{formatSpend(account.spend)}</td>
+                  <td className={`px-4 py-3 text-sm ${NUMERIC}`}>{ctrPill(ctrPercent(account))}</td>
+                  <td className={`px-4 py-3 text-sm ${CENTERED}`}>{statusPill(account.status)}</td>
+                  <td className={`px-4 py-3 text-sm ${CENTERED}`}>
                     <button
                       onClick={() => setEditingAccount(account)}
                       disabled={analyzingId !== null}
-                      className="border border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-lg px-3 py-1 text-xs font-medium transition-colors duration-150 cursor-pointer disabled:border-border disabled:text-muted-foreground disabled:hover:bg-transparent disabled:cursor-not-allowed flex items-center gap-1.5 min-w-[90px] justify-center"
+                      className="border border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-lg px-3 py-1 text-xs font-medium transition-colors duration-150 cursor-pointer disabled:border-border disabled:text-muted-foreground disabled:hover:bg-transparent disabled:cursor-not-allowed mx-auto flex items-center gap-1.5 min-w-[90px] justify-center"
                     >
                       {analyzingId === account.id ? (
                         <>

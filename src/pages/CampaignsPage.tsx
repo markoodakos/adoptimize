@@ -19,6 +19,22 @@ const campaigns: { id: number; campaign: string; platform: Account["platform"]; 
   { id: 6, campaign: "Holiday Push", platform: "Facebook", account: "Norvalis Campaign", budget: "$2,500", spent: "$890", ctr: 3.9, status: "Active" },
 ];
 
+// Fixed table layout with an even spread: text columns left-aligned, every other column
+// centered (header and cells alike), numbers with tabular figures. Narrow screens scroll the
+// table sideways (min width) and text cells stay on one line.
+const TEXT = "text-left truncate";
+const NUMERIC = "text-center whitespace-nowrap tabular-nums";
+const CENTERED = "text-center whitespace-nowrap";
+const COLUMNS = [
+  { label: "Campaign", align: TEXT, width: "20%" },
+  { label: "Platform", align: TEXT, width: "16%" },
+  { label: "Account", align: TEXT, width: "20%" },
+  { label: "Budget", align: NUMERIC, width: "12%" },
+  { label: "Spent", align: NUMERIC, width: "12%" },
+  { label: "CTR", align: NUMERIC, width: "10%" },
+  { label: "Status", align: CENTERED, width: "10%" },
+];
+
 const CampaignsPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [connectModalOpen, setConnectModalOpen] = useState(false);
@@ -99,11 +115,16 @@ const CampaignsPage = () => {
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-border bg-card">
-                <table className="w-full text-sm">
+                <table className="table-fixed min-w-[880px] w-full text-sm">
+                  <colgroup>
+                    {COLUMNS.map(({ label, width }) => (
+                      <col key={label} style={{ width }} />
+                    ))}
+                  </colgroup>
                   <thead>
                     <tr className="border-b border-border">
-                      {["Campaign", "Platform", "Account", "Budget", "Spent", "CTR", "Status"].map((col) => (
-                        <th key={col} className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">{col}</th>
+                      {COLUMNS.map(({ label, align }) => (
+                        <th key={label} className={`px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider ${align}`}>{label}</th>
                       ))}
                     </tr>
                   </thead>
@@ -111,8 +132,8 @@ const CampaignsPage = () => {
                     {filteredCampaigns.map((campaign, index) => {
                       return (
                         <tr key={campaign.id} className={`border-b border-border last:border-b-0 hover:bg-muted/50 transition-colors ${index % 2 === 0 ? "bg-card" : "bg-muted/20"}`}>
-                          <td className="px-4 py-3 text-foreground font-medium">{campaign.campaign}</td>
-                          <td className="px-4 py-3">
+                          <td className={`px-4 py-3 text-foreground font-medium ${TEXT}`}>{campaign.campaign}</td>
+                          <td className={`px-4 py-3 ${TEXT}`}>
                             <div className="flex items-center gap-2">
                               <div className="p-1.5 rounded-lg bg-muted">
                                 <PlatformLogo platform={campaign.platform} />
@@ -120,10 +141,10 @@ const CampaignsPage = () => {
                               <span className="text-foreground font-medium">{campaign.platform}</span>
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-muted-foreground">{campaign.account}</td>
-                          <td className="px-4 py-3 text-foreground font-medium">{campaign.budget}</td>
-                          <td className="px-4 py-3 text-foreground font-medium">{campaign.spent}</td>
-                          <td className="px-4 py-3">
+                          <td className={`px-4 py-3 text-muted-foreground ${TEXT}`}>{campaign.account}</td>
+                          <td className={`px-4 py-3 text-foreground font-medium ${NUMERIC}`}>{campaign.budget}</td>
+                          <td className={`px-4 py-3 text-foreground font-medium ${NUMERIC}`}>{campaign.spent}</td>
+                          <td className={`px-4 py-3 ${NUMERIC}`}>
                             <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${
                               campaign.ctr > 3
                                 ? "bg-success/15 text-success"
@@ -134,7 +155,7 @@ const CampaignsPage = () => {
                               {campaign.ctr}%
                             </span>
                           </td>
-                          <td className="px-4 py-3">
+                          <td className={`px-4 py-3 ${CENTERED}`}>
                             <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${campaign.status === "Active" ? "bg-success/15 text-success" : "bg-warning/15 text-warning"}`}>
                               {campaign.status}
                             </span>
