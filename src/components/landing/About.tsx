@@ -94,7 +94,10 @@ const About = () => {
         <div className="w-full">
           <img
             src="/images/screen-about.png"
-            alt="AdOptimize Platform"
+            alt="AdOptimize AI Recommendations modal listing prioritized, numbered suggestions for a demo ad account, shown over the dashboard"
+            width={1120}
+            height={840}
+            loading="lazy"
             className="w-full"
             style={{
               maxWidth: "560px",
