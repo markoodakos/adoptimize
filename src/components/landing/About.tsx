@@ -4,7 +4,7 @@ const About = () => {
   return (
     <section id="about" style={{ background: "#060606" }} className="py-24 md:py-32">
       <div
-        className="grid grid-cols-1 md:grid-cols-2 items-center px-6 md:px-12"
+        className="grid grid-cols-1 lg:grid-cols-2 items-center px-6 md:px-12"
         style={{ maxWidth: "1280px", margin: "0 auto", gap: "80px" }}
       >
         {/* LEFT — Text */}
@@ -95,8 +95,8 @@ const About = () => {
           <img
             src="/images/screen-about.png"
             alt="AdOptimize AI Recommendations modal listing prioritized, numbered suggestions for a demo ad account, shown over the dashboard"
-            width={1120}
-            height={840}
+            width={833}
+            height={833}
             loading="lazy"
             className="w-full"
             style={{
