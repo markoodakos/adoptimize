@@ -12,7 +12,8 @@ import {
   Tooltip, Legend,
   ResponsiveContainer
 } from "recharts";
-import { ctrData, initialNotifications } from "@/data/mockData";
+import { ctrData, initialNotifications, type Account } from "@/data/mockData";
+import PlatformLogo from "@/components/dashboard/PlatformLogo";
 import ChartTooltip from "@/components/dashboard/ChartTooltip";
 
 const dateOptions = ["Last 7 days", "Last 30 days", "Last 90 days", "This year"];
@@ -30,12 +31,31 @@ const impressionsData = [
   { day: "Jan 28", value: 31000 }, { day: "Jan 29", value: 36000 }, { day: "Jan 30", value: 40000 },
 ];
 
-const topCampaigns = [
+// Every fifth day gets an x-axis label. Explicit ticks keep the labels the same at every width
+// (the old index-based formatter counted rendered ticks, so the last label could land on the
+// chart edge and be clipped).
+const impressionsTicks = impressionsData.filter((_, i) => i % 5 === 0).map((d) => d.day);
+
+const topCampaigns: { campaign: string; platform: Account["platform"]; impressions: string; clicks: string; ctr: number; conversions: number }[] = [
   { campaign: "Summer Sale 2026", platform: "Facebook", impressions: "320K", clicks: "15,360", ctr: 4.8, conversions: 580 },
   { campaign: "Retargeting Flow", platform: "Facebook", impressions: "180K", clicks: "9,180", ctr: 5.1, conversions: 420 },
   { campaign: "Brand Awareness Q1", platform: "Instagram", impressions: "290K", clicks: "9,280", ctr: 3.2, conversions: 310 },
   { campaign: "Holiday Push", platform: "Facebook", impressions: "210K", clicks: "8,190", ctr: 3.9, conversions: 290 },
   { campaign: "Product Launch", platform: "YouTube", impressions: "198K", clicks: "4,158", ctr: 2.1, conversions: 240 },
+];
+
+// Same table rules as Ad Accounts and Campaigns: fixed layout with an even spread, text columns
+// left-aligned, every other column centered (header and cells), numbers with tabular figures.
+// Narrow screens scroll the table sideways.
+const TEXT = "text-left truncate";
+const NUMERIC = "text-center whitespace-nowrap tabular-nums";
+const COLUMNS = [
+  { label: "Campaign", align: TEXT, width: "26%" },
+  { label: "Platform", align: TEXT, width: "18%" },
+  { label: "Impressions", align: NUMERIC, width: "14%" },
+  { label: "Clicks", align: NUMERIC, width: "14%" },
+  { label: "CTR", align: NUMERIC, width: "12%" },
+  { label: "Conversions", align: NUMERIC, width: "16%" },
 ];
 
 const statCards = [
@@ -138,7 +158,7 @@ const AnalyticsPage = () => {
                 <ResponsiveContainer width="100%" height={260}>
                   <AreaChart data={impressionsData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="day" tickFormatter={(v: string, i: number) => i % 5 === 0 ? v : ""} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
+                    <XAxis dataKey="day" ticks={impressionsTicks} interval={0} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
                     <YAxis tickFormatter={(v: number) => v >= 1000 ? `${v / 1000}K` : String(v)} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
                     <Tooltip
                       content={<ChartTooltip formatValue={(v) => Number(v).toLocaleString()} />}
@@ -162,7 +182,7 @@ const AnalyticsPage = () => {
                       content={<ChartTooltip formatValue={(v) => `${v}%`} />}
                       cursor={{ fill: "hsl(var(--muted))", fillOpacity: 0.5 }}
                     />
-                    <Legend />
+                    <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, marginTop: 12 }} />
                     <Bar dataKey="facebook" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} name="Facebook" />
                     <Bar dataKey="instagram" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} name="Instagram" />
                     <Bar dataKey="youtube" fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} name="YouTube" />
@@ -177,22 +197,34 @@ const AnalyticsPage = () => {
                 <h3 className="text-sm font-semibold text-foreground">Top Performing Campaigns</h3>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="table-fixed min-w-[800px] w-full text-sm">
+                  <colgroup>
+                    {COLUMNS.map(({ label, width }) => (
+                      <col key={label} style={{ width }} />
+                    ))}
+                  </colgroup>
                   <thead>
                     <tr className="border-b border-border">
-                      {["Campaign", "Platform", "Impressions", "Clicks", "CTR", "Conversions"].map(col => (
-                        <th key={col} className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">{col}</th>
+                      {COLUMNS.map(({ label, align }) => (
+                        <th key={label} className={`px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider ${align}`}>{label}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {topCampaigns.map((row, index) => (
                       <tr key={index} className={`border-b border-border last:border-b-0 hover:bg-muted/50 transition-colors ${index % 2 === 0 ? "bg-card" : "bg-muted/20"}`}>
-                        <td className="px-4 py-3 text-foreground font-medium">{row.campaign}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{row.platform}</td>
-                        <td className="px-4 py-3 text-foreground">{row.impressions}</td>
-                        <td className="px-4 py-3 text-foreground">{row.clicks}</td>
-                        <td className="px-4 py-3">
+                        <td className={`px-4 py-3 text-foreground font-medium ${TEXT}`}>{row.campaign}</td>
+                        <td className={`px-4 py-3 ${TEXT}`}>
+                          <div className="flex items-center gap-2">
+                            <div className="p-1.5 rounded-lg bg-muted">
+                              <PlatformLogo platform={row.platform} />
+                            </div>
+                            <span className="text-foreground font-medium">{row.platform}</span>
+                          </div>
+                        </td>
+                        <td className={`px-4 py-3 text-foreground ${NUMERIC}`}>{row.impressions}</td>
+                        <td className={`px-4 py-3 text-foreground ${NUMERIC}`}>{row.clicks}</td>
+                        <td className={`px-4 py-3 ${NUMERIC}`}>
                           <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${
                             row.ctr > 3
                               ? "bg-success/15 text-success"
@@ -203,7 +235,7 @@ const AnalyticsPage = () => {
                             {row.ctr}%
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-foreground">{row.conversions}</td>
+                        <td className={`px-4 py-3 text-foreground ${NUMERIC}`}>{row.conversions}</td>
                       </tr>
                     ))}
                   </tbody>
