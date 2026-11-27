@@ -29,3 +29,4 @@
 - 2026-11-25 — Auth pages: centered form on the background; teal side panel removed (step 8b).
 - 2026-11-25 — Ad Accounts and Campaigns show the official Facebook, Instagram and YouTube logos (inline SVG, unmodified) to identify platforms; no partnership implied (step 8b).
 - 2026-11-25 — Settings: Sign out in its own Account section; Danger Zone holds account deletion by email request (matches /privacy section 8); self-serve deletion needs a backend step and stays deferred (step 8b).
+- 2026-11-27 — Landing KeyBenefits and About show tilted tablet illustrations (made in ChatGPT from app screenshots, transparent 1120×701 PNGs with the shadow in the image), so the CSS border, rounding and shadow are gone; the README header stays screen-dashboard.png (step 8d).
