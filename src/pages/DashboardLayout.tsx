@@ -26,7 +26,7 @@ const DashboardLayout = () => {
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} onConnectClick={() => setConnectModalOpen(true)} />
-      <div className="flex flex-col flex-1 overflow-hidden lg:ml-[210px]">
+      <div className="flex flex-col flex-1 overflow-hidden">
         <TopBar onMenuClick={() => setSidebarOpen(true)} searchQuery={searchQuery} onSearchChange={setSearchQuery} unreadCount={unreadCount} onBellClick={() => setNotifOpen(prev => !prev)} onConnectClick={() => setConnectModalOpen(true)} onSupportClick={() => setSupportModalOpen(true)} currentRoute="/dashboard" />
         <NotificationsPanel isOpen={notifOpen} onClose={() => setNotifOpen(false)} notifications={notifications} onMarkAllRead={handleMarkAllRead} />
         <ConnectAccountModal isOpen={connectModalOpen} onClose={() => setConnectModalOpen(false)} />

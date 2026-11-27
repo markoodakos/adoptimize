@@ -3,6 +3,7 @@ import { Search, Bell, Sun, Moon, Menu, HelpCircle, Info } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { isDarkTheme, setTheme } from "@/lib/theme";
 
 interface TopBarProps {
   onMenuClick: () => void;
@@ -16,14 +17,13 @@ interface TopBarProps {
 }
 
 const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0, onBellClick, onConnectClick, onSupportClick, currentRoute = "/dashboard" }: TopBarProps) => {
-  const [isDark, setIsDark] = useState(() => localStorage.getItem("adoptimize-theme") === "dark");
+  const [isDark, setIsDark] = useState(isDarkTheme);
   const [searchTooltip, setSearchTooltip] = useState(false);
 
   const toggleTheme = () => {
     const next = !isDark;
     setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("adoptimize-theme", next ? "dark" : "light");
+    setTheme(next ? "dark" : "light");
   };
 
   const isReadOnly = currentRoute === "/campaigns" || currentRoute === "/analytics" || currentRoute === "/ad-accounts";
@@ -31,11 +31,11 @@ const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0
 
   return (
     <>
-    <header className="sticky top-0 z-10 h-16 bg-background border-b border-border border-b-neutral-100 dark:border-b-neutral-800 px-6 flex items-center gap-2 w-full">
+    <header className="sticky top-0 z-10 h-16 bg-background border-b border-border px-6 flex items-center gap-2 w-full">
       {/* 1. Hamburger — mobile only */}
       <button
         onClick={onMenuClick}
-        className="block lg:hidden p-1.5 rounded-md text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors flex-shrink-0"
+        className="block lg:hidden p-1.5 rounded-md text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
       >
         <Menu size={20} />
       </button>
@@ -61,8 +61,7 @@ const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0
             />
             {searchTooltip && isReadOnly && (
               <div
-                className="absolute top-full left-0 mt-2 z-50 px-3 py-1.5 rounded-full text-xs font-medium text-white animate-in fade-in duration-150 whitespace-nowrap"
-                style={{ background: "#0a1a1a", border: "1px solid #00454A" }}
+                className="absolute top-full left-0 mt-2 z-50 px-3 py-1.5 rounded-full border border-border bg-popover text-xs font-medium text-popover-foreground animate-in fade-in duration-150 whitespace-nowrap"
               >
                 {currentRoute === "/campaigns"
                   ? "Connect an account to search campaigns"
@@ -78,7 +77,7 @@ const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0
       {/* Right group */}
       <div className="ml-auto flex items-center gap-2 lg:gap-4">
         {/* 3. Support */}
-        <button onClick={onSupportClick} className="flex items-center gap-1 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors">
+        <button onClick={onSupportClick} className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors">
           <HelpCircle size={18} />
           <span className="hidden lg:inline text-sm">Support</span>
         </button>
@@ -86,7 +85,7 @@ const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0
         {/* 4. Bell */}
         <button
           onClick={onBellClick}
-          className="relative p-1 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+          className="relative p-1 text-muted-foreground hover:text-foreground transition-colors"
         >
           <Bell size={18} />
           {unreadCount > 0 && (
@@ -101,6 +100,7 @@ const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0
         {/* 5. Theme toggle */}
         <button
           onClick={toggleTheme}
+          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
           className="text-foreground/60 hover:text-foreground transition-colors"
         >
           {isDark ? <Sun size={18} /> : <Moon size={18} />}
@@ -109,7 +109,7 @@ const TopBar = ({ onMenuClick, searchQuery = "", onSearchChange, unreadCount = 0
         {/* Connect Account — hidden below lg */}
         <Button
           onClick={onConnectClick}
-          className="hidden lg:flex bg-nearblack text-offwhite hover:bg-[hsl(var(--color-teal))] dark:hover:opacity-90 transition-colors duration-150 rounded-pill text-sm font-medium px-4 py-2"
+          className="hidden lg:flex bg-primary text-primary-foreground hover:bg-primary/90 transition-colors duration-150 rounded-pill text-sm font-medium px-4 py-2"
         >
           + Connect Account
         </Button>

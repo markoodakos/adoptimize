@@ -3,9 +3,12 @@ import { Linkedin } from "lucide-react"
 const About = () => {
   return (
     <section id="about" style={{ background: "#060606" }} className="py-24 md:py-32">
-      <div className="px-6 md:px-12" style={{ maxWidth: "1280px", margin: "0 auto" }}>
-        {/* Single column until a real screenshot is added */}
-        <div className="w-full max-w-[720px] mx-auto">
+      <div
+        className="grid grid-cols-1 lg:grid-cols-2 items-center px-6 md:px-12"
+        style={{ maxWidth: "1280px", margin: "0 auto", gap: "80px" }}
+      >
+        {/* LEFT — Text */}
+        <div className="w-full">
           <p
             className="text-xs font-semibold tracking-[0.2em] uppercase mb-4"
             style={{ color: "#ECFBA9" }}
@@ -85,6 +88,27 @@ const About = () => {
               <Linkedin size={20} />
             </a>
           </div>
+        </div>
+
+        {/* RIGHT — Screenshot */}
+        <div className="w-full">
+          <img
+            src="/images/screen-about.png"
+            alt="AdOptimize dashboard with the AI Recommendations modal open for a demo ad account"
+            width={1869}
+            height={1039}
+            loading="lazy"
+            className="w-full"
+            style={{
+              maxWidth: "560px",
+              borderRadius: "16px",
+              border: "1px solid rgba(255,255,255,0.08)",
+              display: "block",
+            }}
+            onError={(e) => {
+              ;(e.currentTarget as HTMLImageElement).style.display = "none"
+            }}
+          />
         </div>
       </div>
     </section>

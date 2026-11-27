@@ -9,6 +9,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Sun, Moon } from "lucide-react";
 import { initialNotifications } from "@/data/mockData";
+import { isDarkTheme, setTheme } from "@/lib/theme";
+
+// No user data in the link.
+const DELETE_ACCOUNT_MAILTO =
+  "mailto:marko@odako.dev?subject=" + encodeURIComponent("Delete my AdOptimize account");
 
 const SettingsPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -22,9 +27,7 @@ const SettingsPage = () => {
   };
   const { profile } = useAuth();
   const navigate = useNavigate();
-  const [isDark, setIsDark] = useState(
-    () => document.documentElement.classList.contains("dark")
-  );
+  const [isDark, setIsDark] = useState(isDarkTheme);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -32,22 +35,15 @@ const SettingsPage = () => {
   };
 
   const toggleTheme = () => {
-    const html = document.documentElement;
-    if (html.classList.contains("dark")) {
-      html.classList.remove("dark");
-      localStorage.setItem("adoptimize-theme", "light");
-      setIsDark(false);
-    } else {
-      html.classList.add("dark");
-      localStorage.setItem("adoptimize-theme", "dark");
-      setIsDark(true);
-    }
+    const next = !isDarkTheme();
+    setTheme(next ? "dark" : "light");
+    setIsDark(next);
   };
 
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} onConnectClick={() => setConnectModalOpen(true)} />
-      <div className="flex flex-col flex-1 overflow-hidden lg:ml-[210px]">
+      <div className="flex flex-col flex-1 overflow-hidden">
         <TopBar onMenuClick={() => setSidebarOpen(true)} onConnectClick={() => setConnectModalOpen(true)} unreadCount={unreadCount} onBellClick={() => setNotifOpen(prev => !prev)} onSupportClick={() => setSupportModalOpen(true)} currentRoute="/settings" />
         <NotificationsPanel isOpen={notifOpen} onClose={() => setNotifOpen(false)} notifications={notifications} onMarkAllRead={handleMarkAllRead} />
         <main className="flex-1 overflow-y-auto bg-background">
@@ -61,15 +57,15 @@ const SettingsPage = () => {
 
             <div className="flex flex-col gap-6">
               {/* Profile */}
-              <div className="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6">
-                <h2 className="font-semibold text-base text-neutral-900 dark:text-neutral-100 mb-4">Profile</h2>
+              <div className="bg-card rounded-xl border border-border p-6">
+                <h2 className="font-semibold text-base text-foreground mb-4">Profile</h2>
                 <div className="flex flex-col gap-4">
                   <div>
                     <label className="text-sm text-muted-foreground mb-1 block">Full name</label>
                     <input
                       disabled
                       value={profile?.full_name ?? ""}
-                      className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 px-3 py-2 text-sm text-foreground disabled:opacity-60"
+                      className="w-full rounded-lg border border-input bg-muted px-3 py-2 text-sm text-foreground disabled:opacity-60"
                     />
                   </div>
                   <div>
@@ -77,7 +73,7 @@ const SettingsPage = () => {
                     <input
                       disabled
                       value={profile?.email ?? ""}
-                      className="w-full rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 px-3 py-2 text-sm text-foreground disabled:opacity-60"
+                      className="w-full rounded-lg border border-input bg-muted px-3 py-2 text-sm text-foreground disabled:opacity-60"
                     />
                   </div>
                 </div>
@@ -85,8 +81,8 @@ const SettingsPage = () => {
               </div>
 
               {/* Appearance */}
-              <div className="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6">
-                <h2 className="font-semibold text-base text-neutral-900 dark:text-neutral-100 mb-4">Appearance</h2>
+              <div className="bg-card rounded-xl border border-border p-6">
+                <h2 className="font-semibold text-base text-foreground mb-4">Appearance</h2>
                 <div className="flex justify-between items-center">
                   <div>
                     <p className="text-sm font-medium text-foreground">Theme</p>
@@ -94,16 +90,16 @@ const SettingsPage = () => {
                   </div>
                   <button
                     onClick={toggleTheme}
-                    className="flex items-center gap-2 border border-neutral-200 dark:border-neutral-700 rounded-lg px-3 py-2 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+                    className="flex items-center gap-2 border border-border rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                   >
                     {isDark ? <><Moon size={16} /> Dark</> : <><Sun size={16} /> Light</>}
                   </button>
                 </div>
               </div>
 
-              {/* Danger Zone */}
-              <div className="bg-white dark:bg-neutral-900 rounded-xl border border-red-200 dark:border-red-900/30 p-6">
-                <h2 className="font-semibold text-base text-red-500 mb-4">Danger Zone</h2>
+              {/* Account */}
+              <div className="bg-card rounded-xl border border-border p-6">
+                <h2 className="font-semibold text-base text-foreground mb-4">Account</h2>
                 <div className="flex justify-between items-center">
                   <div>
                     <p className="text-sm font-medium text-foreground">Sign out</p>
@@ -111,10 +107,31 @@ const SettingsPage = () => {
                   </div>
                   <button
                     onClick={handleSignOut}
-                    className="border border-red-200 dark:border-red-800 text-red-500 rounded-lg px-4 py-2 text-sm hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    className="border border-border rounded-lg px-4 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                   >
                     Sign out
                   </button>
+                </div>
+              </div>
+
+              {/* Danger Zone */}
+              <div className="bg-card rounded-xl border border-destructive/30 p-6">
+                <h2 className="font-semibold text-base text-destructive mb-4">Danger Zone</h2>
+                {/* Deletion is handled by email (matches /privacy section 8); self-serve deletion needs a
+                    backend step. */}
+                <div className="flex justify-between items-center gap-4">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Delete account</p>
+                    <p className="text-xs text-muted-foreground">
+                      To delete your account and all its data, email us and we&apos;ll remove it.
+                    </p>
+                  </div>
+                  <a
+                    href={DELETE_ACCOUNT_MAILTO}
+                    className="flex-shrink-0 border border-destructive/40 text-destructive rounded-lg px-4 py-2 text-sm hover:bg-destructive/10 transition-colors"
+                  >
+                    Request deletion
+                  </a>
                 </div>
               </div>
             </div>

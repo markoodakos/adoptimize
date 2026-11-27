@@ -147,7 +147,7 @@ const PrivacyPage = () => {
           </p>
           <ul>
             <li>your sign-in session (if you sign in)</li>
-            <li>your light/dark theme choice</li>
+            <li>your light/dark theme choice and whether the sidebar is collapsed</li>
             <li>
               temporary demo edits and the page to return to after Google sign-in (cleared when you
               close the tab)

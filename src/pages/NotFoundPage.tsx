@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 const NotFoundPage = () => {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[hsl(var(--color-offwhite))] dark:bg-[hsl(var(--color-nearblack))]">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background">
       <h1 className="text-6xl font-bold text-foreground">404</h1>
       <p className="text-lg text-muted-foreground mt-4">Page not found</p>
       <Link

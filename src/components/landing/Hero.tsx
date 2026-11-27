@@ -206,6 +206,8 @@ const Hero = () => {
           <img
             src="/images/myHero-image.png"
             alt="AdOptimize Dashboard"
+            width={1304}
+            height={728}
             style={{
               maxWidth: "520px",
               width: "100%",

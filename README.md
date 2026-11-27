@@ -48,8 +48,10 @@ recommendations for every ad account.
   with platform, budget, spend and status tracking (demo data)
 - **Secure Authentication** — Email/password and 
   Google OAuth via Supabase Auth
-- **Light/Dark Theme** — Fully functional theme 
-  toggle across all pages
+- **Dark by Default** — The app pages start dark, with a
+  light/dark toggle in the top bar and Settings; the choice
+  is kept in the browser. The landing, pricing and privacy
+  pages are always dark
 - **Notifications Panel** — Alerts list with
   mark-as-read functionality (demo data)
 - **Pricing Plans** — Three-tier pricing (Starter, 
@@ -90,7 +92,7 @@ recommendations for every ad account.
 ### Deployment
 | Technology | Purpose |
 |---|---|
-| Vite + Custom Domain | Frontend hosting |
+| Vercel | Frontend hosting |
 | Supabase Cloud | Backend hosting |
 | GitHub | Version control |
 
@@ -213,6 +215,7 @@ modal with copy-to-clipboard
 ## 🔐 Authentication Flow
 ```
 Public routes:    /  /login  /signup  /pricing  /privacy
+                  /forgot-password  /reset-password
 Guest demo:       /dashboard  /ad-accounts
                   /campaigns  /analytics
 Signed in only:   /settings
@@ -296,7 +299,7 @@ the technical and strategic side of digital
 advertising. AdOptimize is designed to be 
 the tool that was always missing.
 
-🔗 [LinkedIn](https://linkedin.com/in/markoodak)
+🔗 [LinkedIn](https://www.linkedin.com/in/marko-odak-a229a9381/)
 🐙 [GitHub](https://github.com/markoodakos)
 
 ---

@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { ctrData } from "@/data/mockData";
+import ChartTooltip from "./ChartTooltip";
 
 const spendData = [
   { day: "Jan 1", facebook: 2100, instagram: 1400, youtube: 1050 },
@@ -45,58 +46,15 @@ const spendData = [
   { day: "Jan 30", facebook: 2800, instagram: 1800, youtube: 1200 },
 ];
 
-const SpendTooltip = ({ active, payload, label }: any) => {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="rounded-lg border border-border bg-card px-3 py-2 shadow-md">
-      <p className="text-xs font-medium text-foreground mb-1">{label}</p>
-      {payload.map((p: any) => (
-        <p key={p.name} className="text-xs text-muted-foreground">
-          {p.name}: ${p.value.toLocaleString()}
-        </p>
-      ))}
-    </div>
-  );
-};
-
-const CTRCustomTooltip = ({ active, payload, label }: any) => {
-  if (!active || !payload?.length) return null;
-  return (
-    <div style={{
-      background: "#1a0e00",
-      border: "1px solid #f97316",
-      borderRadius: "8px",
-      padding: "10px 14px",
-      fontSize: "13px",
-      color: "#FCFCFC",
-      boxShadow: "0 4px 12px rgba(249,115,22,0.15)"
-    }}>
-      <p style={{
-        color: "#f97316",
-        fontWeight: 600,
-        fontSize: 13,
-        margin: "0 0 4px 0"
-      }}>
-        {label}
-      </p>
-      {payload.map((entry: any, index: number) => (
-        <p key={index} style={{
-          color: "rgba(252,252,252,0.85)",
-          fontSize: 12,
-          margin: "2px 0"
-        }}>
-          {entry.name}: {entry.value}%
-        </p>
-      ))}
-    </div>
-  );
-};
+// Every fifth day gets an x-axis label, the same at every chart width (an index-based formatter
+// counts rendered ticks, so the labelled dates changed with the width).
+const spendTicks = spendData.filter((_, i) => i % 5 === 0).map((d) => d.day);
 
 const ChartsRow = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
       {/* Ad Spend Over Time */}
-      <div className="bg-card dark:bg-card rounded-xl p-6 border border-border">
+      <div className="bg-card rounded-xl p-6 border border-border">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-foreground">Ad Spend Over Time</h3>
           <p className="text-xs text-muted-foreground mt-0.5">Last 30 days</p>
@@ -106,7 +64,8 @@ const ChartsRow = () => {
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
             <XAxis
               dataKey="day"
-              tickFormatter={(value, index) => (index % 5 === 0 ? value : "")}
+              ticks={spendTicks}
+              interval={0}
               axisLine={false}
               tickLine={false}
               tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
@@ -117,13 +76,16 @@ const ChartsRow = () => {
               tickLine={false}
               tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
             />
-            <Tooltip content={<SpendTooltip />} />
+            <Tooltip
+              content={<ChartTooltip formatValue={(v) => `$${Number(v).toLocaleString()}`} />}
+              cursor={{ stroke: "hsl(var(--border))" }}
+            />
             <Area
               type="monotone"
               dataKey="facebook"
               name="Facebook"
-              stroke="hsl(var(--color-teal))"
-              fill="hsl(var(--color-teal))"
+              stroke="hsl(var(--chart-1))"
+              fill="hsl(var(--chart-1))"
               fillOpacity={0.12}
               strokeWidth={2}
             />
@@ -131,18 +93,17 @@ const ChartsRow = () => {
               type="monotone"
               dataKey="instagram"
               name="Instagram"
-              stroke="hsl(74, 60%, 55%)"
-              fill="hsl(var(--color-lime))"
+              stroke="hsl(var(--chart-2))"
+              fill="hsl(var(--chart-2))"
               fillOpacity={0.12}
               strokeWidth={2}
             />
-            {/* Same slate as YouTube in the CTR chart; chart colors are redone in 8b. */}
             <Area
               type="monotone"
               dataKey="youtube"
               name="YouTube"
-              stroke="#94a3b8"
-              fill="#94a3b8"
+              stroke="hsl(var(--chart-3))"
+              fill="hsl(var(--chart-3))"
               fillOpacity={0.12}
               strokeWidth={2}
             />
@@ -152,7 +113,7 @@ const ChartsRow = () => {
       </div>
 
       {/* CTR by Platform */}
-      <div className="bg-card dark:bg-card rounded-xl p-6 border border-border">
+      <div className="bg-card rounded-xl p-6 border border-border">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-foreground">CTR by Platform</h3>
           <p className="text-xs text-muted-foreground mt-0.5">This month</p>
@@ -173,10 +134,13 @@ const ChartsRow = () => {
               tickLine={false}
               tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
             />
-            <Tooltip content={<CTRCustomTooltip />} cursor={{ fill: "rgba(249,115,22,0.08)" }} />
-            <Bar dataKey="facebook" name="Facebook" fill="hsl(var(--color-teal))" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="instagram" name="Instagram" fill="hsl(74, 60%, 55%)" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="youtube" name="YouTube" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+            <Tooltip
+              content={<ChartTooltip formatValue={(v) => `${v}%`} />}
+              cursor={{ fill: "hsl(var(--muted))", fillOpacity: 0.5 }}
+            />
+            <Bar dataKey="facebook" name="Facebook" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="instagram" name="Instagram" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="youtube" name="YouTube" fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} />
             <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, marginTop: 12 }} />
           </BarChart>
         </ResponsiveContainer>

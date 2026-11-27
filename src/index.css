@@ -8,7 +8,7 @@
 
     /* Brand */
     --color-teal: 174 100% 14%;
-    --color-lime: 74 60% 55%;
+    --color-lime: 71 91.1% 82.4%; /* #ECFBA9, the landing page lime */
     --color-offwhite: 0 0% 99%;
     --color-nearblack: 0 0% 2%;
 
@@ -38,6 +38,13 @@
     --success: 142 71% 45%;
     --warning: 38 92% 50%;
 
+    /* Charts: Facebook, Instagram, YouTube, then spare series */
+    --chart-1: 173.7 73.1% 20.4%; /* #0E5A52 */
+    --chart-2: 75.7 63.3% 33.1%; /* #6E8A1F */
+    --chart-3: 205.6 48.5% 46.5%; /* #3D7FB0 */
+    --chart-4: 35.6 80.6% 36.5%; /* #A86B12 */
+    --chart-5: 211.3 9.4% 48%; /* #6F7A86 */
+
     /* Spacing & Shape */
     --radius: 0.5rem;
     --radius-card: 12px;
@@ -61,6 +68,8 @@
     --sidebar-ring: 174 100% 14%;
   }
 
+  /* Dark: neutral near-black surfaces. Lime (--primary, the landing page lime) is the single
+     accent; --accent is a neutral hover surface, as shadcn components use it. */
   .dark {
     --background: 0 0% 4%;
     --foreground: 0 0% 99%;
@@ -68,20 +77,27 @@
     --card: 0 0% 7%;
     --card-foreground: 0 0% 99%;
     --border: 215 14% 12%;
-    --input: 215 14% 12%;
-    --ring: 74 60% 55%;
-    --primary: 74 60% 55%;
+    --input: 0 0% 37%; /* #5E5E5E, 3:1 for field outlines */
+    --ring: 71 91.1% 82.4%;
+    --primary: 71 91.1% 82.4%; /* #ECFBA9 */
     --primary-foreground: 0 0% 2%;
-    --accent: 74 60% 55%;
-    --accent-foreground: 0 0% 2%;
+    --accent: 0 0% 12%; /* #1F1F1F, a step lighter than the card */
+    --accent-foreground: 0 0% 99%;
     --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 99%;
     --muted: 0 0% 12%;
     --muted-foreground: 0 0% 60%;
     --popover: 0 0% 7%;
     --popover-foreground: 0 0% 99%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 99%;
+    --destructive: 2.4 83.3% 64.7%; /* #F0605A */
+    --destructive-foreground: 162.9 24.1% 5.7%; /* #0B1210: white fails AA on #F0605A */
+
+    /* Charts */
+    --chart-1: 73.2 65.6% 64.7%; /* #C6E06A */
+    --chart-2: 172.6 49% 48.4%; /* #3FB8A9 */
+    --chart-3: 208.6 60.9% 64.9%; /* #6FA8DC */
+    --chart-4: 36.8 83.3% 64.7%; /* #F0B65A */
+    --chart-5: 211.6 11.5% 67.6%; /* #A3ACB6 */
 
     /* Status (same in dark) */
     --success: 142 71% 45%;
