@@ -52,14 +52,14 @@ const KeyBenefits = () => {
         {/* LEFT — Screenshot */}
         <div className="w-full keybenefits-img-col">
           <img
-            src="/images/screen-analytics.png"
-            alt="Analytics Dashboard"
+            src="/images/tablet-analytics.png"
+            alt="AdOptimize analytics page on a tablet"
+            width={1120}
+            height={701}
+            loading="lazy"
             className="w-full"
             style={{
               maxWidth: "560px",
-              borderRadius: "16px",
-              border: "1px solid rgba(255,255,255,0.15)",
-              boxShadow: "0 24px 60px rgba(0,0,0,0.4)",
               display: "block"
             }}
             onError={e => {

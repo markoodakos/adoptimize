@@ -93,16 +93,14 @@ const About = () => {
         {/* RIGHT — Screenshot */}
         <div className="w-full">
           <img
-            src="/images/screen-about.png"
-            alt="AdOptimize dashboard with the AI Recommendations modal open for a demo ad account"
-            width={1869}
-            height={1039}
+            src="/images/tablet-about.png"
+            alt="AI recommendations from AdOptimize on a tablet"
+            width={1120}
+            height={701}
             loading="lazy"
-            className="w-full"
+            className="w-full mx-auto lg:mx-0"
             style={{
               maxWidth: "560px",
-              borderRadius: "16px",
-              border: "1px solid rgba(255,255,255,0.08)",
               display: "block",
             }}
             onError={(e) => {
