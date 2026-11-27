@@ -46,6 +46,10 @@ const spendData = [
   { day: "Jan 30", facebook: 2800, instagram: 1800, youtube: 1200 },
 ];
 
+// Every fifth day gets an x-axis label, the same at every chart width (an index-based formatter
+// counts rendered ticks, so the labelled dates changed with the width).
+const spendTicks = spendData.filter((_, i) => i % 5 === 0).map((d) => d.day);
+
 const ChartsRow = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
@@ -60,7 +64,8 @@ const ChartsRow = () => {
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
             <XAxis
               dataKey="day"
-              tickFormatter={(value, index) => (index % 5 === 0 ? value : "")}
+              ticks={spendTicks}
+              interval={0}
               axisLine={false}
               tickLine={false}
               tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
