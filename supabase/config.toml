@@ -390,3 +390,7 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 [functions.analyze-ad-account]
 enabled = true
 verify_jwt = true
+
+[functions.delete-account]
+enabled = true
+verify_jwt = true

@@ -48,6 +48,12 @@ jobs:
       # The tests use mocked OpenAI/Supabase clients and need no env vars or secrets.
       # --allow-read: two tests read the frontend source and the usage-limit migration.
       # --frozen: fail if deno.lock would change.
-      - name: deno test
+      - name: deno test (analyze-ad-account)
         working-directory: supabase/functions/analyze-ad-account
+        run: deno test --frozen --allow-read
+
+      # Mocked Supabase clients, no secrets. --allow-read: source-text checks on the
+      # function, the Settings delete dialog and the delete_user_analyze_usage migration.
+      - name: deno test (delete-account)
+        working-directory: supabase/functions/delete-account
         run: deno test --frozen --allow-read
