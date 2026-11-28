@@ -16,15 +16,17 @@ npm run lint
 npm test                   # vitest
 npm run build
 cd supabase/functions/analyze-ad-account && deno test --frozen --allow-read
+cd supabase/functions/delete-account && deno test --frozen --allow-read
 ```
-Deno must be installed for the last command (20 tests pass as of the last run).
+Deno must be installed for the last two commands (20 and 22 tests pass as of the last run).
 `supabase/tests/analyze_usage_concurrency.ts` needs a disposable local Postgres and is not
 part of the normal checks.
 
 ## Layout
 - `src/pages` routes, `src/components/{landing,dashboard,layout,auth,ui}`, `src/hooks`
 - `src/integrations/supabase` client and generated types (do not hand-edit)
-- `supabase/functions/analyze-ad-account` edge function; `supabase/migrations` usage-limit SQL
+- `supabase/functions/analyze-ad-account` and `supabase/functions/delete-account` edge
+  functions; `supabase/migrations` usage-limit and account-deletion SQL
 - `e2e/` Playwright setup (no specs yet)
 
 ## Rules
