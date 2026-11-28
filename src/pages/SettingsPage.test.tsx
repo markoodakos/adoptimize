@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import SettingsPage from "./SettingsPage";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { profilesQuery, subscription, userSession } from "@/test/supabaseMock";
 
 // Use Vitest's injected globals. Importing from "vitest" evaluates a second copy in this setup.
@@ -127,6 +128,46 @@ describe("Settings danger zone", () => {
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Account deleted" })),
     );
+  });
+
+  // Regression: react-router applies navigate("/") as a transition, so a SIGNED_OUT fired
+  // while /settings was still rendered let ProtectedRoute redirect to /login instead.
+  it("lands on / (not /login) when sign-out fires SIGNED_OUT", async () => {
+    const listeners: Array<(event: string, session: unknown) => void> = [];
+    onAuthStateChange.mockImplementation((cb: (event: string, session: unknown) => void) => {
+      listeners.push(cb);
+      return {
+        data: { subscription: { unsubscribe: () => void listeners.splice(listeners.indexOf(cb), 1) } },
+      };
+    });
+    invoke.mockResolvedValue({ data: { success: true }, error: null });
+    // Like supabase-js local sign-out: session removed, SIGNED_OUT fired, then the revoke request.
+    signOut.mockImplementation(async () => {
+      getSession.mockResolvedValue({ data: { session: null }, error: null });
+      for (const cb of [...listeners]) cb("SIGNED_OUT", null);
+      await new Promise((r) => setTimeout(r, 20));
+      return { error: null };
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/settings"]}>
+        <Routes>
+          <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+          <Route path="/" element={<p>Home page</p>} />
+          <Route path="/login" element={<p>Login page</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await act(async () => {});
+    await typeAndConfirm();
+
+    await waitFor(() => expect(signOut).toHaveBeenCalledWith({ scope: "local" }));
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    expect(screen.getByText("Home page")).toBeTruthy();
+    expect(screen.queryByText("Login page")).toBeNull();
+    expect(signOut).toHaveBeenCalledTimes(1);
   });
 
   it("shows a loading state and ignores a second submit while deleting", async () => {
