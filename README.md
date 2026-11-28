@@ -48,6 +48,10 @@ recommendations for every ad account.
   with platform, budget, spend and status tracking (demo data)
 - **Secure Authentication** — Email/password and 
   Google OAuth via Supabase Auth
+- **Self-Serve Account Deletion** — Settings → Danger Zone
+  → Delete account (type DELETE to confirm) deletes the
+  account, profile and AI usage counts through the
+  `delete-account` edge function
 - **Dark by Default** — The app pages start dark, with a
   light/dark toggle in the top bar and Settings; the choice
   is kept in the browser. The landing, pricing and privacy
@@ -119,6 +123,8 @@ recommendations for every ad account.
 │  │      Edge Functions          │   │
 │  │  analyze-ad-account          │   │
 │  │  (Deno + OpenAI API)         │   │
+│  │  delete-account              │   │
+│  │  (self-serve deletion)       │   │
 │  └──────────────────────────────┘   │
 └─────────────────────────────────────┘
                │
@@ -143,8 +149,9 @@ adoptimize/
 │       └── supabase/     # Supabase client + generated types
 ├── supabase/
 │   ├── functions/
-│   │   └── analyze-ad-account/   # Deno edge function (OpenAI call, auth, limits)
-│   ├── migrations/       # Usage-limit tables and reserve_analyze_attempt()
+│   │   ├── analyze-ad-account/   # Deno edge function (OpenAI call, auth, limits)
+│   │   └── delete-account/       # Deno edge function (self-serve account deletion)
+│   ├── migrations/       # Usage-limit tables, reserve_analyze_attempt(), delete_user_analyze_usage()
 │   └── tests/            # Usage-limit SQL and concurrency checks
 ├── e2e/                  # Playwright setup
 ├── public/               # Favicons and screenshots
@@ -169,6 +176,13 @@ analyze_usage_user_cooldown     -- edge function calls (RLS on, no client access
 
 Usage limits (defined in `supabase/migrations`): 5 analyses per user per day, 50 per day
 across all users, and a 60-second cooldown per user.
+
+Account deletion (`delete-account` edge function): the user id comes only from the access
+token. The function first calls `delete_user_analyze_usage()` (service role only), which
+removes that user's daily counts and cooldown row, since those tables have no foreign key
+to `auth.users`. Then it calls `auth.admin.deleteUser`, and `profiles` (plus the tables that
+reference it) go with the auth user through `ON DELETE CASCADE`. The global daily counter
+is not touched.
 
 The `profiles` table is referenced by `useAuth` and the generated types, but no migration
 in this repo creates it. Ad accounts, campaigns, analytics and notifications shown in the
@@ -236,6 +250,10 @@ Logged-out users on demo routes
 Logged-out users visiting /settings
 → Redirected to /login?next=/settings
 
+After account deletion (Settings → Danger Zone)
+→ Signed out in this browser, sent to / with an
+  "Account deleted" message
+
 After sign-in (email or Google)
 → Back to the page given by ?next= (known app
   routes only; anything else goes to /dashboard)
@@ -260,7 +278,7 @@ After sign-in (email or Google)
 - Node.js 20.19+ or 22.12+ (required by Vite 8)
 - Git
 - Deno (only to run the edge function tests)
-- Supabase CLI (only needed to deploy the edge function to your own Supabase project)
+- Supabase CLI (only needed to deploy the edge functions to your own Supabase project)
 
 ### Setup
 ```bash

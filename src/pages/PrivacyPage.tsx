@@ -26,7 +26,7 @@ const PrivacyPage = () => {
           ].join(" ")}
         >
           <h1>Privacy Policy</h1>
-          <p className="text-sm text-white/45">Last updated: 24 November 2026</p>
+          <p className="text-sm text-white/45">Last updated: 28 November 2026</p>
 
           <p>
             AdOptimize is a portfolio demo of an ad-optimization app. This page explains what
@@ -131,8 +131,8 @@ const PrivacyPage = () => {
           <h2>6. How long we keep it</h2>
           <ul>
             <li>
-              Account data and usage counts: as long as your account exists. Ask us to delete your
-              account at any time (section 8) and we will delete this data.
+              Account data and usage counts: as long as your account exists. When you delete your
+              account (section 8), this data is deleted immediately.
             </li>
             <li>
               Hosting and sign-in logs: kept for a short period by Vercel and Supabase under their
@@ -160,8 +160,19 @@ const PrivacyPage = () => {
           <h2>8. Your rights</h2>
           <p>
             You have the right to access your data, correct it, delete it, restrict or object to its
-            processing, and receive it in a portable format. Email <Email />; we answer within one
-            month.
+            processing, and receive it in a portable format.
+          </p>
+          <p>
+            To delete your account, sign in and open Settings → Danger Zone → Delete account. This
+            immediately and permanently deletes your account, your profile and your AI usage counts
+            from our database. It can&apos;t be undone. Hosting and sign-in logs are not part of
+            your account; they expire under the providers&apos; own retention rules (section 6). If
+            you used &quot;Continue with Google&quot;, you can also remove AdOptimize&apos;s access
+            in your Google Account settings.
+          </p>
+          <p>
+            For any other request, or if you can&apos;t sign in, email <Email />; we answer within
+            one month.
           </p>
           <p>
             You can also complain to the Croatian data protection authority, the Agencija za zaštitu

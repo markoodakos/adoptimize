@@ -40,11 +40,20 @@ describe("PrivacyPage", () => {
   it("has the title, the date and the 12 numbered sections", async () => {
     await renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeTruthy();
-    expect(screen.getByText("Last updated: 24 November 2026")).toBeTruthy();
+    expect(screen.getByText("Last updated: 28 November 2026")).toBeTruthy();
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(headings).toHaveLength(12);
     expect(headings[0]).toBe("1. Who runs AdOptimize");
     expect(headings[11]).toBe("12. Contact");
+  });
+
+  it("describes self-serve deletion in section 8 and section 6", async () => {
+    await renderPage();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Settings → Danger Zone → Delete account");
+    expect(text).toContain("from our database");
+    expect(text).toContain("When you delete your account (section 8), this data is deleted immediately.");
+    expect(text).not.toContain("Ask us to delete your account");
   });
 
   it("scrolls to the top on mount", async () => {
