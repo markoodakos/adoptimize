@@ -1,19 +1,16 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import Sidebar from "@/components/layout/Sidebar";
 import TopBar from "@/components/layout/TopBar";
 import ConnectAccountModal from "@/components/dashboard/ConnectAccountModal";
 import SupportModal from "@/components/layout/SupportModal";
 import NotificationsPanel from "@/components/layout/NotificationsPanel";
+import DeleteAccountDialog from "@/components/auth/DeleteAccountDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Sun, Moon } from "lucide-react";
 import { initialNotifications } from "@/data/mockData";
 import { isDarkTheme, setTheme } from "@/lib/theme";
-
-// No user data in the link.
-const DELETE_ACCOUNT_MAILTO =
-  "mailto:marko@odako.dev?subject=" + encodeURIComponent("Delete my AdOptimize account");
 
 const SettingsPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -117,22 +114,23 @@ const SettingsPage = () => {
               {/* Danger Zone */}
               <div className="bg-card rounded-xl border border-destructive/30 p-6">
                 <h2 className="font-semibold text-base text-destructive mb-4">Danger Zone</h2>
-                {/* Deletion is handled by email (matches /privacy section 8); self-serve deletion needs a
-                    backend step. */}
+                {/* Self-serve deletion through the delete-account edge function (matches /privacy
+                    section 8). */}
                 <div className="flex justify-between items-center gap-4">
                   <div>
                     <p className="text-sm font-medium text-foreground">Delete account</p>
                     <p className="text-xs text-muted-foreground">
-                      To delete your account and all its data, email us and we&apos;ll remove it.
+                      Permanently delete your account and all its data. This can&apos;t be undone.
                     </p>
                   </div>
-                  <a
-                    href={DELETE_ACCOUNT_MAILTO}
-                    className="flex-shrink-0 border border-destructive/40 text-destructive rounded-lg px-4 py-2 text-sm hover:bg-destructive/10 transition-colors"
-                  >
-                    Request deletion
-                  </a>
+                  <DeleteAccountDialog />
                 </div>
+                <p className="text-xs text-muted-foreground mt-4">
+                  How we handle your data:{" "}
+                  <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
+                    Privacy Policy
+                  </Link>
+                </p>
               </div>
             </div>
           </div>
