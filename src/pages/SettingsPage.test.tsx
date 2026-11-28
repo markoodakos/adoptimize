@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import SettingsPage from "./SettingsPage";
+import Landing from "./Landing";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { profilesQuery, subscription, userSession } from "@/test/supabaseMock";
 
@@ -34,17 +35,36 @@ vi.mock("@/hooks/use-toast", () => ({
   toast,
 }));
 
-const renderPage = async () => {
+const Probe = () => <p data-testid="probe">{useLocation().pathname}</p>;
+
+// The real Landing sits at "/": after a deletion it signs out and must not redirect.
+const renderPage = async ({ protectedSettings = false } = {}) => {
   render(
     <MemoryRouter initialEntries={["/settings"]}>
+      <Probe />
       <Routes>
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/" element={<p>Home page</p>} />
+        <Route
+          path="/settings"
+          element={protectedSettings ? <ProtectedRoute><SettingsPage /></ProtectedRoute> : <SettingsPage />}
+        />
+        <Route path="/" element={<Landing />} />
         <Route path="/login" element={<p>Login page</p>} />
+        <Route path="/dashboard" element={<p>Dashboard page</p>} />
       </Routes>
     </MemoryRouter>,
   );
   await act(async () => {});
+};
+
+const path = () => screen.getByTestId("probe").textContent;
+
+// On "/" with the landing content rendered (Landing renders nothing while it checks).
+const expectOnLanding = async () => {
+  await waitFor(() => {
+    expect(path()).toBe("/");
+    expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
+    expect(screen.getAllByRole("heading", { level: 1 }).length).toBeGreaterThan(0);
+  });
 };
 
 // A FunctionsHttpError carries the response as `context`.
@@ -118,7 +138,7 @@ describe("Settings danger zone", () => {
     await renderPage();
     await typeAndConfirm();
 
-    expect(await screen.findByText("Home page")).toBeTruthy();
+    await expectOnLanding();
     expect(invoke).toHaveBeenCalledTimes(1);
     const [name, options] = invoke.mock.calls[0];
     expect(name).toBe("delete-account");
@@ -130,9 +150,12 @@ describe("Settings danger zone", () => {
     );
   });
 
-  // Regression: react-router applies navigate("/") as a transition, so a SIGNED_OUT fired
-  // while /settings was still rendered let ProtectedRoute redirect to /login instead.
-  it("lands on / (not /login) when sign-out fires SIGNED_OUT", async () => {
+  // Regression, two races:
+  // 1. react-router applies navigate("/") as a transition, so a SIGNED_OUT fired while
+  //    /settings was still rendered let ProtectedRoute redirect to /login.
+  // 2. supabase-js has no lock, so a getSession() started alongside the sign-out can still
+  //    read the old session; Landing would then redirect to /dashboard.
+  it("lands on / (not /login or /dashboard) when sign-out fires SIGNED_OUT", async () => {
     const listeners: Array<(event: string, session: unknown) => void> = [];
     onAuthStateChange.mockImplementation((cb: (event: string, session: unknown) => void) => {
       listeners.push(cb);
@@ -141,32 +164,26 @@ describe("Settings danger zone", () => {
       };
     });
     invoke.mockResolvedValue({ data: { success: true }, error: null });
-    // Like supabase-js local sign-out: session removed, SIGNED_OUT fired, then the revoke request.
+    // Like supabase-js local sign-out: the session is removed a few ticks in (a getSession
+    // started at the same time still sees it), SIGNED_OUT fires, then the revoke request runs.
     signOut.mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 0));
       getSession.mockResolvedValue({ data: { session: null }, error: null });
       for (const cb of [...listeners]) cb("SIGNED_OUT", null);
       await new Promise((r) => setTimeout(r, 20));
       return { error: null };
     });
 
-    render(
-      <MemoryRouter initialEntries={["/settings"]}>
-        <Routes>
-          <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-          <Route path="/" element={<p>Home page</p>} />
-          <Route path="/login" element={<p>Login page</p>} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    await act(async () => {});
+    await renderPage({ protectedSettings: true });
     await typeAndConfirm();
 
     await waitFor(() => expect(signOut).toHaveBeenCalledWith({ scope: "local" }));
     await act(async () => {
       await new Promise((r) => setTimeout(r, 50));
     });
-    expect(screen.getByText("Home page")).toBeTruthy();
+    await expectOnLanding();
     expect(screen.queryByText("Login page")).toBeNull();
+    expect(screen.queryByText("Dashboard page")).toBeNull();
     expect(signOut).toHaveBeenCalledTimes(1);
   });
 
@@ -186,7 +203,7 @@ describe("Settings danger zone", () => {
     expect(screen.getByRole("alertdialog")).toBeTruthy();
 
     await act(async () => resolve({ data: { success: true }, error: null }));
-    expect(await screen.findByText("Home page")).toBeTruthy();
+    await expectOnLanding();
     expect(invoke).toHaveBeenCalledTimes(1);
   });
 
@@ -201,7 +218,7 @@ describe("Settings danger zone", () => {
       ),
     );
     expect(signOut).not.toHaveBeenCalled();
-    expect(screen.queryByText("Home page")).toBeNull();
+    expect(path()).toBe("/settings");
     // The dialog stays open with the typed word, so a retry is one click.
     expect(screen.getByRole("alertdialog")).toBeTruthy();
     expect(confirmButton()).toHaveProperty("disabled", false);

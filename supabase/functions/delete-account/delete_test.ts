@@ -428,7 +428,13 @@ Deno.test("frontend calls delete-account with no user id and no debug output", a
   assert(!/body\s*:/.test(source), "frontend sends a body");
   assert(!source.includes("user.id") && !source.includes("userId"), "frontend sends a user id");
   assert(!source.includes("console."), "frontend logs");
-  assert(source.includes('scope: "local"'), "frontend should sign out locally");
+  assert(source.includes("state: { accountDeleted: true }"), "dialog should hand the sign-out to /");
+
+  // The landing page signs out locally (the user no longer exists) before reading the session.
+  const landing = await Deno.readTextFile(new URL("../../../src/pages/Landing.tsx", import.meta.url));
+  assert(landing.includes('signOut({ scope: "local" })'), "landing should sign out locally");
+  assert(landing.includes("accountDeleted"), "landing should handle the deletion state");
+  assert(!landing.includes("console."), "landing logs");
 });
 
 Deno.test("migration source text only: definer, lock, sweep, grants, no global counter", async () => {

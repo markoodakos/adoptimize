@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { Loader2 } from "lucide-react";
 import {
@@ -37,20 +37,6 @@ const DeleteAccountDialog = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const confirmed = confirmText === CONFIRM_WORD;
-  const signOutOnUnmount = useRef(false);
-
-  // react-router applies navigate("/") as a React transition, but SIGNED_OUT updates the
-  // session at normal priority. Signing out while /settings is still rendered lets
-  // ProtectedRoute redirect to /login over the "/" navigation. So sign-out runs here, once
-  // "/" has rendered and this page has unmounted. The user no longer exists, so only this
-  // browser's session is cleared; local sign-out removes it before sending anything.
-  useEffect(
-    () => () => {
-      if (!signOutOnUnmount.current) return;
-      void supabase.auth.signOut({ scope: "local" }).catch(() => {});
-    },
-    [],
-  );
 
   const handleOpenChange = (next: boolean) => {
     // The dialog stays open while the request runs (Escape and Cancel included).
@@ -112,9 +98,10 @@ const DeleteAccountDialog = () => {
       return;
     }
 
-    // Sign-out waits for the unmount (see the effect above), so "/" is on screen first.
-    signOutOnUnmount.current = true;
-    navigate("/", { replace: true });
+    // The landing page signs out locally (the user no longer exists) before it checks the
+    // session. Signing out here instead would race: react-router applies navigate("/") as a
+    // transition, so ProtectedRoute, still rendering /settings, would redirect to /login.
+    navigate("/", { replace: true, state: { accountDeleted: true } });
     toast({ title: "Account deleted", description: "Your account and its data have been deleted." });
   };
 
