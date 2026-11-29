@@ -61,7 +61,7 @@ const Landing = () => {
       <Features />
       <HowItWorks />
       <KeyBenefits />
-      <PricingPreview onContactClick={() => setSupportOpen(true)} />
+      <PricingPreview />
       <About />
       <CtaBanner />
       <Footer onContactClick={() => setSupportOpen(true)} />
