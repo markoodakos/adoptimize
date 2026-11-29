@@ -1,5 +1,6 @@
 // Self-serve account deletion. The user id comes only from the verified access token;
-// the request body is never read. Auth and CORS helpers are copied from
+// the request body is never read. Order: Stripe test-mode customer, then Analyze usage
+// rows, then the auth user (which cascades to profiles and the billing tables). Auth and CORS helpers are copied from
 // analyze-ad-account on purpose, so that live function stays untouched.
 
 export const CORS_HEADERS: Record<string, string> = {
@@ -19,6 +20,9 @@ export type AuthResult =
 export interface DeleteDeps {
   authenticate(token: string): Promise<AuthResult>;
   ensureConfigured(): void;
+  // Deletes the user's Stripe test-mode customer, if one was stored. Resolves when there
+  // is none or it is already gone. Throws StripeCleanupError on any other failure.
+  deleteStripeCustomer(userId: string): Promise<void>;
   // Removes the user's Analyze usage rows. Throws PurgeError on failure.
   purgeUsage(userId: string): Promise<void>;
   // Deletes the auth user (cascading to profiles and the tables below it).
@@ -68,6 +72,14 @@ export interface PurgeEnv {
   createPurgeClient: (url: string, key: string) => PurgeClient;
 }
 
+export interface StripeCleanupEnv {
+  stripeSecretKey: string;
+  // The stored Stripe customer id for this user, or null. Throws on a lookup failure.
+  findCustomer(userId: string): Promise<string | null>;
+  // Deletes the customer in Stripe (which cancels its subscriptions immediately).
+  deleteCustomer(customerId: string): Promise<void>;
+}
+
 export interface AdminClient {
   auth: {
     admin: {
@@ -96,6 +108,13 @@ export class PurgeError extends Error {
   constructor() {
     super("usage_purge_failed");
     this.name = "PurgeError";
+  }
+}
+
+export class StripeCleanupError extends Error {
+  constructor() {
+    super("stripe_cleanup_failed");
+    this.name = "StripeCleanupError";
   }
 }
 
@@ -236,6 +255,40 @@ export async function purgeAnalyzeUsage(userId: string, env: PurgeEnv): Promise<
   if (result.error) throw new PurgeError();
 }
 
+// Test mode only: a live key is never used, even for deletion.
+export function isTestSecretKey(key: string): boolean {
+  return /^(sk|rk)_test_[A-Za-z0-9]+$/.test(key);
+}
+
+// Stripe answers 404 / resource_missing for a customer that is already deleted.
+export function isMissingStripeResource(error: unknown): boolean {
+  if (!isRecord(error)) return false;
+  return error.statusCode === 404 || error.code === "resource_missing";
+}
+
+export async function deleteStripeCustomer(userId: string, env: StripeCleanupEnv): Promise<void> {
+  if (!UUID_PATTERN.test(userId)) throw new StripeCleanupError();
+
+  let customerId: string | null;
+  try {
+    customerId = await env.findCustomer(userId);
+  } catch {
+    throw new StripeCleanupError();
+  }
+  // Never subscribed: nothing in Stripe, and no Stripe key is needed.
+  if (customerId === null) return;
+  if (!/^cus_[A-Za-z0-9]+$/.test(customerId)) throw new StripeCleanupError();
+  // A stored customer but no usable test key: stop, so the account stays and a retry works.
+  if (!isTestSecretKey(env.stripeSecretKey.trim())) throw new StripeCleanupError();
+
+  try {
+    await env.deleteCustomer(customerId);
+  } catch (error) {
+    if (isMissingStripeResource(error)) return;
+    throw new StripeCleanupError();
+  }
+}
+
 // A user that no longer exists means a parallel request already deleted it.
 function isUserNotFound(error: unknown): boolean {
   if (!isRecord(error)) return false;
@@ -287,13 +340,16 @@ export async function handleDeleteRequest(
     }
 
     deps.ensureConfigured();
-    // Usage rows first: if the auth delete then fails, the account is intact and a
-    // retry is safe. The reverse order could leave rows with no way to retry.
+    // Stripe first, then usage rows, then the auth user: if any step fails, the account
+    // is intact and a retry is safe (an already-deleted customer counts as done). The
+    // auth user goes last because its cascade removes the stored Stripe customer id.
+    await deps.deleteStripeCustomer(auth.userId);
     await deps.purgeUsage(auth.userId);
     await deps.deleteUser(auth.userId);
     return jsonResponse(200, { success: true });
   } catch {
-    // ConfigError, PurgeError, DeleteUserError and anything unexpected: no details out.
+    // ConfigError, StripeCleanupError, PurgeError, DeleteUserError and anything
+    // unexpected: no details out.
     return jsonResponse(503, { success: false, error: "deletion_unavailable" });
   }
 }

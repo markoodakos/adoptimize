@@ -394,3 +394,13 @@ verify_jwt = true
 [functions.delete-account]
 enabled = true
 verify_jwt = true
+
+[functions.billing]
+enabled = true
+verify_jwt = true
+
+# Called by Stripe, not by signed-in users: it has no Supabase JWT. The function
+# verifies the Stripe-Signature header against STRIPE_WEBHOOK_SECRET instead.
+[functions.stripe-webhook]
+enabled = true
+verify_jwt = false

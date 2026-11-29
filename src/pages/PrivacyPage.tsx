@@ -26,7 +26,7 @@ const PrivacyPage = () => {
           ].join(" ")}
         >
           <h1>Privacy Policy</h1>
-          <p className="text-sm text-white/45">Last updated: 28 November 2026</p>
+          <p className="text-sm text-white/45">Last updated: 29 November 2026</p>
 
           <p>
             AdOptimize is a portfolio demo of an ad-optimization app. This page explains what
@@ -81,12 +81,26 @@ const PrivacyPage = () => {
               clicks, conversions). Your name, email and user ID are not sent.
             </li>
           </ul>
+          <p>
+            <strong>If you start a test subscription (Pro or Agency):</strong>
+          </p>
+          <ul>
+            <li>
+              Your plan, its status, and its renewal or cancellation date, plus the IDs Stripe gives
+              your customer record and subscription
+            </li>
+            <li>
+              Card and billing details are typed on Stripe&apos;s own checkout page and go to Stripe
+              directly. We never see or store card numbers. Billing runs in Stripe test mode only:
+              no real payments are taken, so don&apos;t enter real card details.
+            </li>
+          </ul>
 
           <h2>3. Why we use it and on what legal basis</h2>
           <ul>
             <li>
-              <strong>To provide your account and the AI analysis</strong> — performance of a
-              contract (Art. 6(1)(b) GDPR).
+              <strong>To provide your account, the AI analysis and test billing</strong> —
+              performance of a contract (Art. 6(1)(b) GDPR).
             </li>
             <li>
               <strong>To keep the service secure and limit usage costs</strong> (rate limits,
@@ -118,12 +132,19 @@ const PrivacyPage = () => {
               confirms your identity and shares your name, email and profile photo link with us.
               When the app shows your photo, your browser loads it from Google.
             </li>
+            <li>
+              <strong>Stripe</strong> (Stripe Payments Europe, Limited, Ireland) — only if you start
+              a test subscription. Stripe runs the hosted checkout and billing pages in test mode.
+              From us it receives only an internal user ID; it also receives what you type on its
+              pages. For some purposes, such as its own legal and fraud-prevention duties, Stripe
+              acts as an independent controller under its own privacy policy.
+            </li>
           </ul>
 
           <h2>5. Transfers outside the EU</h2>
           <p>
-            Our database is in the EU. Vercel, OpenAI and Google are US companies, so some data may
-            be processed in the United States. These transfers rely on a European Commission
+            Our database is in the EU. Vercel, OpenAI, Google and Stripe are US companies or part of
+            US groups, so some data may be processed in the United States. These transfers rely on a European Commission
             adequacy decision (such as the EU–US Data Privacy Framework) or on the
             Commission&apos;s Standard Contractual Clauses.
           </p>
@@ -131,12 +152,16 @@ const PrivacyPage = () => {
           <h2>6. How long we keep it</h2>
           <ul>
             <li>
-              Account data and usage counts: as long as your account exists. When you delete your
-              account (section 8), this data is deleted immediately.
+              Account data, usage counts and billing records: as long as your account exists. When
+              you delete your account (section 8), this data is deleted immediately.
             </li>
             <li>
               Hosting and sign-in logs: kept for a short period by Vercel and Supabase under their
               own retention rules.
+            </li>
+            <li>
+              Stripe may keep records about a deleted customer where its own legal duties require
+              it, under its own retention rules.
             </li>
           </ul>
 
@@ -156,6 +181,11 @@ const PrivacyPage = () => {
           <p>
             Because these are needed for the features you use, no cookie consent banner is shown.
           </p>
+          <p>
+            AdOptimize&apos;s pages load no Stripe scripts. If you open checkout or Manage billing,
+            you are on Stripe&apos;s own pages, which set their own cookies under Stripe&apos;s
+            privacy policy.
+          </p>
 
           <h2>8. Your rights</h2>
           <p>
@@ -164,8 +194,9 @@ const PrivacyPage = () => {
           </p>
           <p>
             To delete your account, sign in and open Settings → Danger Zone → Delete account. This
-            immediately and permanently deletes your account, your profile and your AI usage counts
-            from our database. It can&apos;t be undone. Hosting and sign-in logs are not part of
+            immediately and permanently deletes your account, your profile, your AI usage counts and
+            your billing records from our database, and deletes your Stripe customer record, which
+            cancels any test subscription straight away. It can&apos;t be undone. Hosting and sign-in logs are not part of
             your account; they expire under the providers&apos; own retention rules (section 6). If
             you used &quot;Continue with Google&quot;, you can also remove AdOptimize&apos;s access
             in your Google Account settings.

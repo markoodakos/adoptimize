@@ -1,9 +1,11 @@
 import { Check } from "lucide-react"
 import { useNavigate } from "react-router"
+import { DEMO_PLANS_NOTE, TEST_MODE_LABEL } from "@/lib/billing"
+import { signInPath } from "@/lib/returnTo"
 
-interface PricingPreviewProps {
-  onContactClick: () => void
-}
+// Only guests see the landing page (signed-in users go to /dashboard), so the paid
+// plans send them to sign up first and then back to /pricing to start checkout.
+const PAID_PLAN_TARGET = signInPath("/pricing", "/signup")
 
 const plans = [
   {
@@ -13,11 +15,10 @@ const plans = [
     sub: "Perfect for getting started",
     cta: "Get Started",
     ctaHref: "/signup",
-    ctaAction: null,
     highlighted: false,
     features: [
       "2 ad accounts",
-      "5 AI analyses per month",
+      "5 AI analyses per day",
       "1 platform",
       "Up to 10 campaigns tracked",
       "Email support",
@@ -29,12 +30,11 @@ const plans = [
     price: "$49/mo",
     sub: "For freelancers and growing agencies",
     cta: "Get Started",
-    ctaHref: "/signup",
-    ctaAction: null,
+    ctaHref: PAID_PLAN_TARGET,
     highlighted: true,
     features: [
       "10 ad accounts",
-      "Unlimited AI analyses",
+      "5 AI analyses a day (demo limit)",
       "All 3 platforms",
       "Unlimited campaigns",
       "Export recommendations",
@@ -47,13 +47,12 @@ const plans = [
     label: "Agency",
     price: "$149/mo",
     sub: "For teams managing multiple clients",
-    cta: "Contact Us",
-    ctaHref: null,
-    ctaAction: "contact",
+    cta: "Get Started",
+    ctaHref: PAID_PLAN_TARGET,
     highlighted: false,
     features: [
       "Unlimited ad accounts",
-      "Unlimited AI analyses",
+      "5 AI analyses a day (demo limit)",
       "All 3 platforms",
       "Unlimited campaigns",
       "Export recommendations",
@@ -65,7 +64,7 @@ const plans = [
   },
 ]
 
-const PricingPreview = ({ onContactClick }: PricingPreviewProps) => {
+const PricingPreview = () => {
   const navigate = useNavigate()
 
   return (
@@ -89,7 +88,13 @@ const PricingPreview = ({ onContactClick }: PricingPreviewProps) => {
             className="text-xs mt-3"
             style={{ color: "rgba(252,252,252,0.45)" }}
           >
-            Preview pricing: billing isn&apos;t connected yet.
+            {DEMO_PLANS_NOTE}
+          </p>
+          <p
+            className="text-xs mt-2 max-w-xl mx-auto"
+            style={{ color: "rgba(252,252,252,0.6)" }}
+          >
+            {TEST_MODE_LABEL}
           </p>
         </div>
 
@@ -148,50 +153,32 @@ const PricingPreview = ({ onContactClick }: PricingPreviewProps) => {
               </p>
 
               {/* CTA */}
-              {plan.ctaAction === "contact" ? (
-                <button
-                  onClick={onContactClick}
-                  className="w-full transition-opacity hover:opacity-90 mb-8"
-                  style={{
-                    background: "transparent",
-                    border: "1px solid rgba(255,255,255,0.3)",
-                    color: "#FCFCFC",
-                    padding: "12px",
-                    borderRadius: "8px",
-                    fontSize: "14px",
-                    fontWeight: 600,
-                  }}
-                >
-                  {plan.cta}
-                </button>
-              ) : (
-                <button
-                  onClick={() => navigate(plan.ctaHref!)}
-                  className="w-full transition-opacity hover:opacity-90 mb-8"
-                  style={
-                    plan.highlighted
-                      ? {
-                          background: "#ECFBA9",
-                          color: "#060606",
-                          padding: "12px",
-                          borderRadius: "8px",
-                          fontSize: "14px",
-                          fontWeight: 700,
-                        }
-                      : {
-                          background: "transparent",
-                          border: "1px solid rgba(255,255,255,0.3)",
-                          color: "#FCFCFC",
-                          padding: "12px",
-                          borderRadius: "8px",
-                          fontSize: "14px",
-                          fontWeight: 600,
-                        }
-                  }
-                >
-                  {plan.cta}
-                </button>
-              )}
+              <button
+                onClick={() => navigate(plan.ctaHref)}
+                className="w-full transition-opacity hover:opacity-90 mb-8"
+                style={
+                  plan.highlighted
+                    ? {
+                        background: "#ECFBA9",
+                        color: "#060606",
+                        padding: "12px",
+                        borderRadius: "8px",
+                        fontSize: "14px",
+                        fontWeight: 700,
+                      }
+                    : {
+                        background: "transparent",
+                        border: "1px solid rgba(255,255,255,0.3)",
+                        color: "#FCFCFC",
+                        padding: "12px",
+                        borderRadius: "8px",
+                        fontSize: "14px",
+                        fontWeight: 600,
+                      }
+                }
+              >
+                {plan.cta}
+              </button>
 
               {/* Features */}
               <div className="flex flex-col gap-3">

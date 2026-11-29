@@ -40,7 +40,7 @@ describe("PrivacyPage", () => {
   it("has the title, the date and the 12 numbered sections", async () => {
     await renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeTruthy();
-    expect(screen.getByText("Last updated: 28 November 2026")).toBeTruthy();
+    expect(screen.getByText("Last updated: 29 November 2026")).toBeTruthy();
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(headings).toHaveLength(12);
     expect(headings[0]).toBe("1. Who runs AdOptimize");
@@ -54,6 +54,20 @@ describe("PrivacyPage", () => {
     expect(text).toContain("from our database");
     expect(text).toContain("When you delete your account (section 8), this data is deleted immediately.");
     expect(text).not.toContain("Ask us to delete your account");
+  });
+
+  it("names Stripe as a recipient and covers test billing in sections 2, 4, 5, 6, 7 and 8", async () => {
+    await renderPage();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("If you start a test subscription (Pro or Agency):");
+    expect(text).toContain("We never see or store card numbers.");
+    expect(text).toContain("Stripe test mode only");
+    expect(text).toContain("Stripe (Stripe Payments Europe, Limited, Ireland)");
+    expect(text).toContain("From us it receives only an internal user ID");
+    expect(text).toContain("Vercel, OpenAI, Google and Stripe");
+    expect(text).toContain("Account data, usage counts and billing records");
+    expect(text).toContain("AdOptimize's pages load no Stripe scripts.");
+    expect(text).toContain("deletes your Stripe customer record");
   });
 
   it("scrolls to the top on mount", async () => {

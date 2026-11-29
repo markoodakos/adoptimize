@@ -1,8 +1,19 @@
 import { useState, useEffect } from "react"
-import { Link } from "react-router"
-import { Check, X, ChevronDown, ChevronUp } from "lucide-react"
-import SupportModal from "@/components/layout/SupportModal"
+import { Link, useNavigate, useSearchParams } from "react-router"
+import { Check, X, ChevronDown, ChevronUp, Loader2 } from "lucide-react"
 import PublicPageHeader from "@/components/layout/PublicPageHeader"
+import { ToastAction } from "@/components/ui/toast"
+import { useSession } from "@/hooks/useSession"
+import { useToast } from "@/hooks/use-toast"
+import {
+  ANNUAL_UNAVAILABLE,
+  DEMO_PLANS_NOTE,
+  TEST_MODE_LABEL,
+  goToStripe,
+  requestBilling,
+  type PaidPlan,
+} from "@/lib/billing"
+import { signInPath } from "@/lib/returnTo"
 
 const plans = [
   {
@@ -15,11 +26,11 @@ const plans = [
     sub: "Perfect for getting started",
     cta: "Get Started",
     ctaHref: "/signup" as string | null,
-    ctaAction: null as string | null,
+    checkoutPlan: null as PaidPlan | null,
     highlighted: false,
     features: [
       { text: "2 ad accounts", included: true },
-      { text: "5 AI analyses per month", included: true },
+      { text: "5 AI analyses per day", included: true },
       { text: "1 platform", included: true },
       { text: "Up to 10 campaigns tracked", included: true },
       { text: "Email support", included: true },
@@ -38,12 +49,12 @@ const plans = [
     priceLabel: null,
     sub: "For freelancers and growing agencies",
     cta: "Get Started",
-    ctaHref: "/signup",
-    ctaAction: null,
+    ctaHref: null,
+    checkoutPlan: "pro" as PaidPlan,
     highlighted: true,
     features: [
       { text: "10 ad accounts", included: true },
-      { text: "Unlimited AI analyses", included: true },
+      { text: "5 AI analyses a day (demo limit)", included: true },
       { text: "All 3 platforms", included: true },
       { text: "Unlimited campaigns", included: true },
       { text: "Export recommendations", included: true },
@@ -61,13 +72,13 @@ const plans = [
     annualPrice: 119,
     priceLabel: null,
     sub: "For teams managing multiple clients",
-    cta: "Contact Us",
+    cta: "Get Started",
     ctaHref: null,
-    ctaAction: "support",
+    checkoutPlan: "agency" as PaidPlan,
     highlighted: false,
     features: [
       { text: "Unlimited ad accounts", included: true },
-      { text: "Unlimited AI analyses", included: true },
+      { text: "5 AI analyses a day (demo limit)", included: true },
       { text: "All 3 platforms", included: true },
       { text: "Unlimited campaigns", included: true },
       { text: "Export recommendations", included: true },
@@ -81,7 +92,7 @@ const plans = [
 
 const tableRows = [
   { feature: "Ad accounts", starter: "2", pro: "10", agency: "Unlimited" },
-  { feature: "AI analyses", starter: "5/month", pro: "Unlimited", agency: "Unlimited" },
+  { feature: "AI analyses", starter: "5/day", pro: "5/day (demo limit)", agency: "5/day (demo limit)" },
   { feature: "Platforms", starter: "1", pro: "All 3", agency: "All 3" },
   { feature: "Campaigns tracked", starter: "10", pro: "Unlimited", agency: "Unlimited" },
   { feature: "Export recommendations", starter: false, pro: true, agency: true },
@@ -94,7 +105,7 @@ const tableRows = [
 const faqs = [
   {
     q: "Is billing live?",
-    a: "Not yet. AdOptimize is a portfolio demo: sign-in and the AI analysis are real, the dashboard uses demo data, and the plans show the intended pricing. No payment is taken.",
+    a: "Only in Stripe test mode. AdOptimize is a portfolio demo: sign-in and the AI analysis are real, and the dashboard uses demo data. Pro and Agency open Stripe's hosted checkout in test mode, where the test card 4242 4242 4242 4242 works and no real money moves. Don't enter real card details. Plans don't change anything in the demo: every account gets 5 AI analyses a day. Your test plan shows in Settings → Billing, where you can switch or cancel it.",
   },
   {
     q: "Are there limits on AI analyses?",
@@ -109,7 +120,49 @@ const PricingPage = () => {
 
   const [annual, setAnnual] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const [supportOpen, setSupportOpen] = useState(false)
+  const [pendingPlan, setPendingPlan] = useState<PaidPlan | null>(null)
+  const { session, loading: sessionLoading } = useSession()
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { toast } = useToast()
+
+  // Back from Stripe Checkout without paying.
+  useEffect(() => {
+    if (searchParams.get("billing") !== "cancelled") return
+    toast({ title: "Checkout cancelled", description: "Nothing was charged." })
+    setSearchParams({}, { replace: true })
+  }, [searchParams, setSearchParams, toast])
+
+  const startCheckout = async (plan: PaidPlan) => {
+    if (annual || sessionLoading || pendingPlan) return
+    if (!session) {
+      navigate(signInPath("/pricing", "/signup"))
+      return
+    }
+    setPendingPlan(plan)
+    const result = await requestBilling({ action: "checkout", plan })
+    if (result.ok) {
+      // The page unloads; the button stays in its loading state until then.
+      goToStripe(result.url)
+      return
+    }
+    setPendingPlan(null)
+    if (result.reason === "unauthorized") {
+      toast({ title: "Session expired", description: "Sign in again to continue.", variant: "destructive" })
+    } else if (result.reason === "already_subscribed") {
+      toast({
+        title: "You already have a plan",
+        description: "Manage or change it in Settings → Billing.",
+        action: (
+          <ToastAction altText="Open Settings" onClick={() => navigate("/settings")}>
+            Settings
+          </ToastAction>
+        ),
+      })
+    } else {
+      toast({ title: "Couldn't start checkout", description: "Please try again.", variant: "destructive" })
+    }
+  }
 
   return (
     <div className="min-h-screen" style={{ background: "#0a1a1a" }}>
@@ -129,7 +182,7 @@ const PricingPage = () => {
             className="text-xs mb-8"
             style={{ color: "rgba(255,255,255,0.45)" }}
           >
-            Preview pricing: billing isn&apos;t connected yet.
+            {DEMO_PLANS_NOTE}
           </p>
 
           {/* Billing toggle */}
@@ -141,6 +194,10 @@ const PricingPage = () => {
               Monthly
             </span>
             <button
+              type="button"
+              role="switch"
+              aria-checked={annual}
+              aria-label="Annual billing"
               onClick={() => setAnnual((prev) => !prev)}
               className="relative w-12 h-6 rounded-full transition-colors duration-300"
               style={{
@@ -171,6 +228,23 @@ const PricingPage = () => {
         </div>
 
         {/* ── SECTION 2 — PRICING CARDS ── */}
+        <div
+          id="billing-test-mode"
+          className="max-w-2xl mx-auto mb-10 rounded-xl px-5 py-4 text-center text-sm"
+          style={{
+            background: "rgba(236,251,169,0.06)",
+            border: "1px solid rgba(236,251,169,0.25)",
+            color: "rgba(255,255,255,0.75)",
+          }}
+        >
+          <p>{TEST_MODE_LABEL}</p>
+          {annual && (
+            <p className="mt-2 font-medium" style={{ color: "#ECFBA9" }}>
+              {ANNUAL_UNAVAILABLE}
+            </p>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-24">
           {plans.map((plan) => (
             <div
@@ -247,17 +321,26 @@ const PricingPage = () => {
               </p>
 
               {/* CTA button */}
-              {plan.ctaAction === "support" ? (
+              {plan.checkoutPlan ? (
                 <button
-                  onClick={() => setSupportOpen(true)}
-                  className="w-full py-2.5 rounded-lg text-sm font-semibold mb-6 transition-opacity hover:opacity-90"
-                  style={{
-                    background: "rgba(0,69,74,0.4)",
-                    border: "1px solid #00454A",
-                    color: "#ECFBA9",
-                  }}
+                  type="button"
+                  onClick={() => startCheckout(plan.checkoutPlan!)}
+                  disabled={annual || sessionLoading || pendingPlan !== null}
+                  aria-describedby="billing-test-mode"
+                  aria-busy={pendingPlan === plan.checkoutPlan}
+                  className="w-full py-2.5 rounded-lg text-sm font-semibold mb-6 transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                  style={
+                    plan.highlighted
+                      ? { background: "#ECFBA9", color: "#060606" }
+                      : {
+                          background: "rgba(0,69,74,0.4)",
+                          border: "1px solid #00454A",
+                          color: "#ECFBA9",
+                        }
+                  }
                 >
-                  {plan.cta}
+                  {pendingPlan === plan.checkoutPlan && <Loader2 size={16} className="animate-spin" />}
+                  {pendingPlan === plan.checkoutPlan ? "Opening checkout…" : plan.cta}
                 </button>
               ) : (
                 <Link
@@ -422,8 +505,6 @@ const PricingPage = () => {
         </div>
       </div>
 
-      {/* Support Modal */}
-      <SupportModal isOpen={supportOpen} onClose={() => setSupportOpen(false)} />
     </div>
   )
 }
