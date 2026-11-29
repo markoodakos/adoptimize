@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import SettingsPage from "./SettingsPage";
 import Landing from "./Landing";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
-import { profilesQuery, subscription, userSession } from "@/test/supabaseMock";
+import { billingSubscriptionsQuery, profilesQuery, subscription, userSession } from "@/test/supabaseMock";
 
 // Use Vitest's injected globals. Importing from "vitest" evaluates a second copy in this setup.
 
@@ -34,6 +34,12 @@ vi.mock("@/hooks/use-toast", () => ({
   useToast: () => ({ toast }),
   toast,
 }));
+
+// profiles for useAuth, billing_subscriptions (no plan) for the Billing card.
+const fromTables = (table: string) =>
+  table === "billing_subscriptions"
+    ? billingSubscriptionsQuery([])()
+    : profilesQuery({ id: "u", full_name: "Pat Lee", avatar_url: null, email: "pat@example.com" })();
 
 const Probe = () => <p data-testid="probe">{useLocation().pathname}</p>;
 
@@ -92,7 +98,7 @@ describe("Settings danger zone", () => {
     vi.clearAllMocks();
     onAuthStateChange.mockReturnValue(subscription());
     getSession.mockResolvedValue(userSession({ full_name: "Pat Lee" }));
-    from.mockImplementation(profilesQuery({ id: "u", full_name: "Pat Lee", avatar_url: null, email: "pat@example.com" }));
+    from.mockImplementation(fromTables);
     signOut.mockResolvedValue({ error: null });
   });
 
@@ -261,12 +267,28 @@ describe("Settings danger zone", () => {
   });
 });
 
+describe("Settings billing section", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    onAuthStateChange.mockReturnValue(subscription());
+    getSession.mockResolvedValue(userSession({ full_name: "Pat Lee" }));
+    from.mockImplementation(fromTables);
+  });
+
+  it("shows the Billing card between Appearance and Account", async () => {
+    await renderPage();
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings).toEqual(["Profile", "Appearance", "Billing", "Account", "Danger Zone"]);
+    expect(screen.getByText("Starter (free)")).toBeTruthy();
+  });
+});
+
 describe("Settings account section", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     onAuthStateChange.mockReturnValue(subscription());
     getSession.mockResolvedValue(userSession({ full_name: "Pat Lee" }));
-    from.mockImplementation(profilesQuery({ id: "u", full_name: "Pat Lee", avatar_url: null, email: "pat@example.com" }));
+    from.mockImplementation(fromTables);
   });
 
   it("shows Sign out in the sidebar and in the Account section", async () => {

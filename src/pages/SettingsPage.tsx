@@ -6,6 +6,7 @@ import ConnectAccountModal from "@/components/dashboard/ConnectAccountModal";
 import SupportModal from "@/components/layout/SupportModal";
 import NotificationsPanel from "@/components/layout/NotificationsPanel";
 import DeleteAccountDialog from "@/components/auth/DeleteAccountDialog";
+import BillingCard from "@/components/billing/BillingCard";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Sun, Moon } from "lucide-react";
@@ -93,6 +94,9 @@ const SettingsPage = () => {
                   </button>
                 </div>
               </div>
+
+              {/* Billing (Stripe test mode) */}
+              <BillingCard />
 
               {/* Account */}
               <div className="bg-card rounded-xl border border-border p-6">

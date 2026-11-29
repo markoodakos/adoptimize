@@ -77,3 +77,68 @@ export async function requestBilling(request: BillingRequest): Promise<BillingRe
 export function goToStripe(url: string): void {
   window.location.assign(url);
 }
+
+// --- Settings → Billing ---
+
+export interface BillingSubscription {
+  stripe_subscription_id: string;
+  plan: string | null;
+  status: string;
+  cancel_at_period_end: boolean;
+  cancel_at: string | null;
+  current_period_end: string | null;
+  updated_at: string;
+}
+
+export const BILLING_SUBSCRIPTION_COLUMNS =
+  "stripe_subscription_id, plan, status, cancel_at_period_end, cancel_at, current_period_end, updated_at";
+
+// Subscriptions that still count as the user's plan. Ended ones (canceled,
+// incomplete_expired) mean the user is back on Starter.
+const CURRENT_STATUSES = ["active", "trialing", "past_due", "unpaid", "paused", "incomplete"];
+
+export function pickCurrentSubscription(
+  rows: readonly BillingSubscription[] | null | undefined,
+): BillingSubscription | null {
+  const current = (rows ?? []).filter((row) => CURRENT_STATUSES.includes(row.status));
+  if (current.length === 0) return null;
+  return [...current].sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+}
+
+function formatDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+export function planLabel(subscription: BillingSubscription | null): string {
+  if (!subscription) return "Starter (free)";
+  if (subscription.plan === "pro") return "Pro (test)";
+  if (subscription.plan === "agency") return "Agency (test)";
+  return "Unknown plan (test)";
+}
+
+export function statusLine(subscription: BillingSubscription | null): string {
+  if (!subscription) return "No paid plan. Paid plans are available in Stripe test mode.";
+  const periodEnd = formatDate(subscription.current_period_end);
+  const cancelDate = formatDate(subscription.cancel_at) ?? periodEnd;
+  switch (subscription.status) {
+    case "active":
+    case "trialing":
+      if (subscription.cancel_at_period_end || subscription.cancel_at) {
+        return cancelDate ? `Cancels on ${cancelDate}` : "Cancels at the end of the period";
+      }
+      if (subscription.status === "trialing") return periodEnd ? `Trial · renews on ${periodEnd}` : "Trial";
+      return periodEnd ? `Active · renews on ${periodEnd}` : "Active";
+    case "past_due":
+    case "unpaid":
+      return "Payment past due";
+    case "incomplete":
+      return "Payment pending";
+    case "paused":
+      return "Paused";
+    default:
+      return subscription.status;
+  }
+}

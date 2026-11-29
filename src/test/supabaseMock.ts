@@ -25,3 +25,14 @@ export const profilesQuery = (profile: Record<string, unknown> | null) => () => 
     }),
   }),
 });
+
+// supabase.from("billing_subscriptions").select(...).eq("user_id", ...).order(...)
+export const billingSubscriptionsQuery =
+  (rows: Record<string, unknown>[] | (() => Record<string, unknown>[]), error: unknown = null) => () => ({
+    select: () => ({
+      eq: () => ({
+        order: () =>
+          Promise.resolve({ data: error ? null : typeof rows === "function" ? rows() : rows, error }),
+      }),
+    }),
+  });
