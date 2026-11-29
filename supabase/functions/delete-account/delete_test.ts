@@ -4,7 +4,10 @@ import {
   ConfigError,
   CORS_HEADERS,
   deleteAuthUser,
+  deleteStripeCustomer,
   DeleteUserError,
+  isMissingStripeResource,
+  StripeCleanupError,
   handleDeleteRequest,
   purgeAnalyzeUsage,
   PurgeError,
@@ -72,6 +75,10 @@ function deps(overrides: Partial<DeleteDeps> = {}): DeleteDeps & { calls: string
     ensureConfigured: () => {
       calls.push("config");
     },
+    deleteStripeCustomer: (userId) => {
+      calls.push(`stripe:${userId}`);
+      return Promise.resolve();
+    },
     purgeUsage: (userId) => {
       calls.push(`purge:${userId}`);
       return Promise.resolve();
@@ -85,11 +92,13 @@ function deps(overrides: Partial<DeleteDeps> = {}): DeleteDeps & { calls: string
 }
 
 const deleteCalls = (calls: string[]) =>
-  calls.filter((call) => call.startsWith("purge:") || call.startsWith("delete:"));
+  calls.filter((call) =>
+    call.startsWith("stripe:") || call.startsWith("purge:") || call.startsWith("delete:")
+  );
 
 // --- handleDeleteRequest ---
 
-Deno.test("a signed-in user is deleted: usage rows first, then the auth user", async () => {
+Deno.test("a signed-in user is deleted: Stripe customer, usage rows, then the auth user", async () => {
   const d = deps();
   const response = await handleDeleteRequest(post(), d);
   assertEquals(response.status, 200);
@@ -97,6 +106,7 @@ Deno.test("a signed-in user is deleted: usage rows first, then the auth user", a
   assertEquals(d.calls, [
     "auth:signed-user-access-token",
     "config",
+    `stripe:${USER_ID}`,
     `purge:${USER_ID}`,
     `delete:${USER_ID}`,
   ]);
@@ -137,7 +147,7 @@ Deno.test("identity comes from the token only; the body is never read", async ()
   const request = post({ body: JSON.stringify({ userId: OTHER_USER_ID, user_id: OTHER_USER_ID }) });
   const response = await handleDeleteRequest(request, d);
   assertEquals(response.status, 200);
-  assertEquals(deleteCalls(d.calls), [`purge:${USER_ID}`, `delete:${USER_ID}`]);
+  assertEquals(deleteCalls(d.calls), [`stripe:${USER_ID}`, `purge:${USER_ID}`, `delete:${USER_ID}`]);
   assert(!d.calls.some((call) => call.includes(OTHER_USER_ID)), "body user id was used");
   assertEquals(request.bodyUsed, false, "body was read");
 });
@@ -154,6 +164,19 @@ Deno.test("missing configuration returns 503 before anything is deleted", async 
   assertEquals(deleteCalls(d.calls), []);
 });
 
+Deno.test("a Stripe cleanup failure stops before usage rows or the auth user are touched", async () => {
+  const d = deps({
+    deleteStripeCustomer: (userId) => {
+      d.calls.push(`stripe:${userId}`);
+      return Promise.reject(new StripeCleanupError());
+    },
+  });
+  const response = await handleDeleteRequest(post(), d);
+  assertEquals(response.status, 503);
+  assertEquals(await readBody(response), { success: false, error: "deletion_unavailable" });
+  assertEquals(deleteCalls(d.calls), [`stripe:${USER_ID}`]);
+});
+
 Deno.test("a usage purge failure stops before the auth user is deleted", async () => {
   const d = deps({
     purgeUsage: (userId) => {
@@ -164,7 +187,7 @@ Deno.test("a usage purge failure stops before the auth user is deleted", async (
   const response = await handleDeleteRequest(post(), d);
   assertEquals(response.status, 503);
   assertEquals(await readBody(response), { success: false, error: "deletion_unavailable" });
-  assertEquals(deleteCalls(d.calls), [`purge:${USER_ID}`]);
+  assertEquals(deleteCalls(d.calls), [`stripe:${USER_ID}`, `purge:${USER_ID}`]);
 });
 
 Deno.test("an auth delete failure returns a generic 503", async () => {
@@ -177,7 +200,7 @@ Deno.test("an auth delete failure returns a generic 503", async () => {
   const response = await handleDeleteRequest(post(), d);
   assertEquals(response.status, 503);
   assertEquals(await readBody(response), { success: false, error: "deletion_unavailable" });
-  assertEquals(deleteCalls(d.calls), [`purge:${USER_ID}`, `delete:${USER_ID}`]);
+  assertEquals(deleteCalls(d.calls), [`stripe:${USER_ID}`, `purge:${USER_ID}`, `delete:${USER_ID}`]);
 });
 
 Deno.test("unexpected errors never echo their message", async () => {
@@ -392,6 +415,62 @@ Deno.test("other auth delete failures throw DeleteUserError", async () => {
   assertEquals(calls, [], "no client for an invalid user id");
 });
 
+// --- deleteStripeCustomer ---
+
+function stripeEnv(
+  opts: { customer?: string | null | Error; deleteResult?: unknown; key?: string } = {},
+  calls: string[] = [],
+) {
+  return {
+    stripeSecretKey: opts.key ?? "rk_test_abc123",
+    findCustomer: (userId: string) => {
+      calls.push(`find:${userId}`);
+      const c = opts.customer === undefined ? "cus_Abc123" : opts.customer;
+      return c instanceof Error ? Promise.reject(c) : Promise.resolve(c);
+    },
+    deleteCustomer: (customerId: string) => {
+      calls.push(`del:${customerId}`);
+      return opts.deleteResult === undefined ? Promise.resolve() : Promise.reject(opts.deleteResult);
+    },
+  };
+}
+
+Deno.test("the stored Stripe customer is deleted", async () => {
+  const calls: string[] = [];
+  await deleteStripeCustomer(USER_ID, stripeEnv({}, calls));
+  assertEquals(calls, [`find:${USER_ID}`, "del:cus_Abc123"]);
+});
+
+Deno.test("a user who never subscribed skips Stripe and needs no Stripe key", async () => {
+  const calls: string[] = [];
+  await deleteStripeCustomer(USER_ID, stripeEnv({ customer: null, key: "" }, calls));
+  assertEquals(calls, [`find:${USER_ID}`]);
+});
+
+Deno.test("a customer that is already gone in Stripe counts as deleted", async () => {
+  await deleteStripeCustomer(USER_ID, stripeEnv({ deleteResult: { statusCode: 404, code: "resource_missing" } }));
+  await deleteStripeCustomer(USER_ID, stripeEnv({ deleteResult: { statusCode: 404, code: null } }));
+  await deleteStripeCustomer(USER_ID, stripeEnv({ deleteResult: { statusCode: null, code: "resource_missing" } }));
+  assert(isMissingStripeResource({ statusCode: 404 }));
+  assert(!isMissingStripeResource({ statusCode: 500 }) && !isMissingStripeResource("404"));
+});
+
+Deno.test("other Stripe failures, lookup failures and bad keys throw StripeCleanupError", async () => {
+  await assertRejects(() => deleteStripeCustomer(USER_ID, stripeEnv({ deleteResult: { statusCode: 500, code: null } })), StripeCleanupError);
+  await assertRejects(() => deleteStripeCustomer(USER_ID, stripeEnv({ deleteResult: { statusCode: 403, code: null } })), StripeCleanupError);
+  await assertRejects(() => deleteStripeCustomer(USER_ID, stripeEnv({ deleteResult: new Error("network") })), StripeCleanupError);
+  await assertRejects(() => deleteStripeCustomer(USER_ID, stripeEnv({ customer: new Error("db down") })), StripeCleanupError);
+  await assertRejects(() => deleteStripeCustomer(USER_ID, stripeEnv({ customer: "not-a-customer" })), StripeCleanupError);
+  for (const key of ["", "sk_live_abc", "rk_live_abc"]) {
+    const calls: string[] = [];
+    await assertRejects(() => deleteStripeCustomer(USER_ID, stripeEnv({ key }, calls)), StripeCleanupError);
+    assert(!calls.some((c) => c.startsWith("del:")), `deleted with key "${key}"`);
+  }
+  const calls: string[] = [];
+  await assertRejects(() => deleteStripeCustomer("not-a-uuid", stripeEnv({}, calls)), StripeCleanupError);
+  assertEquals(calls, []);
+});
+
 // --- configuration ---
 
 Deno.test("configuration needs the URL, the anon key and the service key", () => {
@@ -417,6 +496,8 @@ Deno.test("function source logs nothing and reads keys only from the environment
   }
   const index = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
   assert(index.includes('readEnv("SUPABASE_SERVICE_ROLE_KEY")'));
+  assert(index.includes('readEnv("STRIPE_SECRET_KEY")'));
+  assert(!/(sk|rk)_(test|live)_[A-Za-z0-9]{6,}/.test(index), "hard-coded Stripe key");
   assert(!index.includes("req.json") && !index.includes("req.text"), "index reads the body");
 });
 

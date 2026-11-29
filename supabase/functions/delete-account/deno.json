@@ -1,6 +1,7 @@
 {
   "imports": {
-    "@supabase/supabase-js": "jsr:@supabase/supabase-js@2.99.3"
+    "@supabase/supabase-js": "jsr:@supabase/supabase-js@2.99.3",
+    "stripe": "npm:stripe@23.2.0"
   },
   "compilerOptions": {
     "strict": true,

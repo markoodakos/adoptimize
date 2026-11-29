@@ -1,8 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
+import Stripe from "stripe";
 import {
   assertDeleteConfig,
   authenticateAccessToken,
   deleteAuthUser,
+  deleteStripeCustomer,
   handleDeleteRequest,
   purgeAnalyzeUsage,
 } from "./delete.ts";
@@ -20,7 +22,7 @@ const authOptions = {
   },
 } as const;
 
-// The service role key is used only here, inside the function.
+// The service role and Stripe keys are used only here, inside the function.
 Deno.serve((req: Request) =>
   handleDeleteRequest(req, {
     ensureConfigured: () => {
@@ -42,6 +44,35 @@ Deno.serve((req: Request) =>
               getUser: (jwt: string) => client.auth.getUser(jwt),
             },
           };
+        },
+      }),
+    deleteStripeCustomer: (userId) =>
+      deleteStripeCustomer(userId, {
+        stripeSecretKey: readEnv("STRIPE_SECRET_KEY"),
+        findCustomer: async (id) => {
+          const client = createClient(
+            readEnv("SUPABASE_URL"),
+            readEnv("SUPABASE_SERVICE_ROLE_KEY"),
+            authOptions,
+          );
+          const { data, error } = await client
+            .from("billing_customers")
+            .select("stripe_customer_id")
+            .eq("user_id", id)
+            .maybeSingle();
+          if (error) throw new Error("lookup_failed");
+          return data ? String(data.stripe_customer_id) : null;
+        },
+        deleteCustomer: async (customerId) => {
+          // Only reached with a stored customer and a test-mode key (checked first).
+          const stripe = new Stripe(readEnv("STRIPE_SECRET_KEY"), { maxNetworkRetries: 1 });
+          try {
+            await stripe.customers.del(customerId);
+          } catch (error) {
+            // Keep only what the already-deleted check needs; never pass messages on.
+            const e = error as { statusCode?: unknown; code?: unknown };
+            throw { statusCode: e?.statusCode ?? null, code: e?.code ?? null };
+          }
         },
       }),
     purgeUsage: (userId) =>
