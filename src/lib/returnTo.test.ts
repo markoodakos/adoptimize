@@ -8,7 +8,7 @@ import {
 } from "./returnTo";
 
 describe("safeNext", () => {
-  it.each(["/dashboard", "/ad-accounts", "/campaigns", "/analytics", "/settings"])(
+  it.each(["/dashboard", "/ad-accounts", "/campaigns", "/analytics", "/settings", "/pricing"])(
     "accepts the app route %s",
     (path) => {
       expect(safeNext(path)).toBe(path);
@@ -23,7 +23,8 @@ describe("safeNext", () => {
     "https://evil.example/dashboard",
     "/dashboard?x=1",
     "/login",
-    "/pricing",
+    "/pricing?billing=success",
+    "/privacy",
     "dashboard",
   ])("falls back to /dashboard for %s", (value) => {
     expect(safeNext(value)).toBe("/dashboard");
@@ -34,6 +35,7 @@ describe("signInPath", () => {
   it("encodes a safe next", () => {
     expect(signInPath("/settings")).toBe("/login?next=%2Fsettings");
     expect(signInPath("/campaigns", "/signup")).toBe("/signup?next=%2Fcampaigns");
+    expect(signInPath("/pricing", "/signup")).toBe("/signup?next=%2Fpricing");
   });
 
   it("never carries an unsafe next", () => {

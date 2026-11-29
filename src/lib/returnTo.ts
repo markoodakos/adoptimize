@@ -1,4 +1,4 @@
-// Where to send a user after sign-in. Only known app routes are accepted, so a
+// Where to send a user after sign-in. Only known routes are accepted, so a
 // crafted `?next=` can never redirect off-site.
 
 export const DEFAULT_AFTER_SIGN_IN = "/dashboard";
@@ -9,6 +9,8 @@ const APP_ROUTES: readonly string[] = [
   "/campaigns",
   "/analytics",
   "/settings",
+  // Public, but listed so "sign up, then come back to pick a plan" works.
+  "/pricing",
 ];
 
 const OAUTH_RETURN_KEY = "adoptimize-return-to";
