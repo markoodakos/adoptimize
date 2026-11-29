@@ -50,16 +50,24 @@ recommendations for every ad account.
   Google OAuth via Supabase Auth
 - **Self-Serve Account Deletion** — Settings → Danger Zone
   → Delete account (type DELETE to confirm) deletes the
-  account, profile and AI usage counts through the
-  `delete-account` edge function
+  Stripe test customer (if any), then the account,
+  profile, AI usage counts and billing records through
+  the `delete-account` edge function
 - **Dark by Default** — The app pages start dark, with a
   light/dark toggle in the top bar and Settings; the choice
   is kept in the browser. The landing, pricing and privacy
   pages are always dark
 - **Notifications Panel** — Alerts list with
   mark-as-read functionality (demo data)
-- **Pricing Plans** — Three-tier pricing (Starter, 
-  Pro, Agency) with annual/monthly toggle (UI only, billing not connected yet)
+- **Pricing Plans** — Three-tier pricing (Starter,
+  Pro, Agency) with a monthly/annual toggle
+- **Stripe Test-Mode Billing** — Pro and Agency (monthly)
+  open Stripe's hosted Checkout in test mode (card
+  4242 4242 4242 4242; no real charges). Settings →
+  Billing shows the plan and opens the Stripe Customer
+  Portal to switch or cancel. Plans unlock nothing: every
+  account gets 5 AI analyses a day. Annual prices are
+  shown but can't be bought
 - **Responsive Design** — Optimized for desktop, 
   tablet and mobile
 
@@ -92,6 +100,7 @@ recommendations for every ad account.
 |---|---|
 | OpenAI GPT-5 mini | Ad analysis engine |
 | OpenAI Chat Completions API | AI recommendations |
+| Stripe (test mode) | Hosted Checkout, Customer Portal, webhooks |
 
 ### Deployment
 | Technology | Purpose |
@@ -115,7 +124,7 @@ recommendations for every ad account.
 │                                     │
 │  ┌─────────┐  ┌──────────────────┐  │
 │  │  Auth   │  │   PostgreSQL DB  │  │
-│  │ (email  │  │   (4 tables +    │  │
+│  │ (email  │  │   (tables +      │  │
 │  │ + OAuth)│  │      RLS)        │  │
 │  └─────────┘  └──────────────────┘  │
 │                                     │
@@ -125,14 +134,17 @@ recommendations for every ad account.
 │  │  (Deno + OpenAI API)         │   │
 │  │  delete-account              │   │
 │  │  (self-serve deletion)       │   │
+│  │  billing                     │   │
+│  │  (Checkout + Portal links)   │   │
+│  │  stripe-webhook              │   │
+│  │  (plan status from Stripe)   │   │
 │  └──────────────────────────────┘   │
 └─────────────────────────────────────┘
                │
                ▼
 ┌─────────────────────────────────────┐
-│         OpenAI API                  │
-│         GPT-5 mini                  │
-│   (Ad performance analysis)         │
+│  OpenAI API (GPT-5 mini)            │
+│  Stripe (test mode)                 │
 └─────────────────────────────────────┘
 ```
 
@@ -143,15 +155,17 @@ recommendations for every ad account.
 adoptimize/
 ├── src/
 │   ├── pages/            # Route components (landing, auth, dashboard, pricing, ...)
-│   ├── components/       # landing/, dashboard/, layout/, auth/, ui/ (shadcn)
+│   ├── components/       # landing/, dashboard/, layout/, auth/, billing/, ui/ (shadcn)
 │   ├── hooks/            # useAuth and other hooks
 │   └── integrations/
 │       └── supabase/     # Supabase client + generated types
 ├── supabase/
 │   ├── functions/
 │   │   ├── analyze-ad-account/   # Deno edge function (OpenAI call, auth, limits)
-│   │   └── delete-account/       # Deno edge function (self-serve account deletion)
-│   ├── migrations/       # Usage-limit tables, reserve_analyze_attempt(), delete_user_analyze_usage()
+│   │   ├── delete-account/       # Deno edge function (self-serve account deletion)
+│   │   ├── billing/              # Deno edge function (Stripe Checkout and Portal sessions)
+│   │   └── stripe-webhook/       # Deno edge function (signed Stripe events → billing tables)
+│   ├── migrations/       # Usage limits, account deletion, billing tables
 │   └── tests/            # Usage-limit SQL and concurrency checks
 ├── e2e/                  # Playwright setup
 ├── public/               # Favicons and screenshots
@@ -172,17 +186,35 @@ profiles                        -- read by the app (useAuth)
 analyze_usage_user_daily        -- AI analysis usage limits, written only through
 analyze_usage_global_daily      -- the reserve_analyze_attempt() function that the
 analyze_usage_user_cooldown     -- edge function calls (RLS on, no client access)
+
+billing_customers               -- one Stripe test customer per user; written by the
+  user_id, stripe_customer_id   -- billing function (RLS on, no client access)
+
+billing_subscriptions           -- one row per Stripe test subscription; written only
+  stripe_subscription_id,       -- by stripe-webhook; users can read their own rows
+  user_id, plan, status, ...    -- (Settings → Billing)
 ```
 
 Usage limits (defined in `supabase/migrations`): 5 analyses per user per day, 50 per day
 across all users, and a 60-second cooldown per user.
 
+Billing (Stripe test mode): the browser sends the `billing` function only
+`{action: "checkout", plan: "pro" | "agency"}` or `{action: "portal"}`. The function maps the
+plan to a price id from its secrets, builds return URLs from a fixed list (localhost:8080 and
+the production site), takes the user from the access token, reuses one Stripe customer per
+user, refuses a second subscription (409), and refuses live keys. `stripe-webhook` has JWT
+checks off and verifies the `Stripe-Signature` header instead; each event only triggers a
+fresh read of the subscription from Stripe, which is then upserted, so duplicate or
+out-of-order events can't store stale data. Plans don't change any limit.
+
 Account deletion (`delete-account` edge function): the user id comes only from the access
-token. The function first calls `delete_user_analyze_usage()` (service role only), which
+token. If the user has a Stripe test customer, the function deletes it first (which cancels
+any subscription; an already-deleted customer counts as done; any other Stripe failure stops
+the deletion so it can be retried). It then calls `delete_user_analyze_usage()` (service role only), which
 removes that user's daily counts and cooldown row, since those tables have no foreign key
 to `auth.users`. Then it calls `auth.admin.deleteUser`, and `profiles` (plus the tables that
-reference it) go with the auth user through `ON DELETE CASCADE`. The global daily counter
-is not touched.
+reference it) and the billing tables go with the auth user through `ON DELETE CASCADE`. The
+global daily counter is not touched.
 
 The `profiles` table is referenced by `useAuth` and the generated types, but no migration
 in this repo creates it. Ad accounts, campaigns, analytics and notifications shown in the
@@ -256,7 +288,19 @@ After account deletion (Settings → Danger Zone)
 
 After sign-in (email or Google)
 → Back to the page given by ?next= (known app
-  routes only; anything else goes to /dashboard)
+  routes and /pricing only; anything else goes
+  to /dashboard)
+
+Guests choosing Pro or Agency on /pricing
+→ Sent to /signup?next=/pricing; after sign-in
+  they pick the plan again (no automatic
+  redirect to Stripe)
+
+Back from Stripe Checkout
+→ Paid: /settings?billing=success shows
+  "Updating your plan…" until the webhook has
+  stored the plan. Cancelled: /pricing shows
+  "Checkout cancelled"
 ```
 
 ---
@@ -265,6 +309,7 @@ After sign-in (email or Google)
 
 - The frontend is hosted on Vercel.
 - Dashboard, campaigns, analytics and notification figures are demo data.
+- Billing is real Stripe in test mode only: no real charges, and plans unlock nothing.
 - Auth is real (Supabase). AI analysis is real (OpenAI `gpt-5-mini` via the
   `analyze-ad-account` edge function) and rate limited; the metrics sent for analysis
   are the demo account's numbers, or the visitor's edits of them. Edits live only in
@@ -299,10 +344,13 @@ Open `http://localhost:8080` in your browser.
 Supabase credentials are configured directly 
 in `src/integrations/supabase/client.ts` 
 
+The billing edge functions read Stripe test-mode secrets from the Supabase project
+(`STRIPE_SECRET_KEY` as a restricted `rk_test_` key, `STRIPE_PRICE_PRO`,
+`STRIPE_PRICE_AGENCY`, `STRIPE_WEBHOOK_SECRET`). Live keys are refused.
+
 ## 🗺 Planned
 
 - Real ad-platform data (Meta, Google, YouTube)
-- Stripe billing
 - Team features
 
 ---
