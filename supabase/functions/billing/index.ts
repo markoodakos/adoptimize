@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import {
   authenticateAccessToken,
   BillingError,
+  checkoutSessionParams,
   handleBillingRequest,
   loadBillingConfig,
 } from "./billing.ts";
@@ -107,15 +108,7 @@ Deno.serve((req: Request) =>
         return list.data.map((subscription) => subscription.status);
       },
       createCheckoutSession: async (params) => {
-        const session = await stripe().checkout.sessions.create({
-          mode: "subscription",
-          customer: params.customerId,
-          line_items: [{ price: params.priceId, quantity: 1 }],
-          client_reference_id: params.userId,
-          subscription_data: { metadata: { supabase_user_id: params.userId } },
-          success_url: params.successUrl,
-          cancel_url: params.cancelUrl,
-        });
+        const session = await stripe().checkout.sessions.create(checkoutSessionParams(params));
         return session.url;
       },
       createPortalSession: async (customerId, returnUrl) => {

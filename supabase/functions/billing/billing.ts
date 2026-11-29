@@ -65,6 +65,33 @@ export interface CheckoutParams {
   cancelUrl: string;
 }
 
+export interface CheckoutSessionCreateParams {
+  mode: "subscription";
+  customer: string;
+  line_items: { price: string; quantity: number }[];
+  client_reference_id: string;
+  subscription_data: { metadata: { supabase_user_id: string } };
+  success_url: string;
+  cancel_url: string;
+  adaptive_pricing: { enabled: false };
+}
+
+// Body of stripe.checkout.sessions.create. Adaptive Pricing is off per session, so
+// Checkout always charges the USD amounts /pricing shows, whatever the account default
+// (it would otherwise convert to the visitor's local currency and add a fee).
+export function checkoutSessionParams(params: CheckoutParams): CheckoutSessionCreateParams {
+  return {
+    mode: "subscription",
+    customer: params.customerId,
+    line_items: [{ price: params.priceId, quantity: 1 }],
+    client_reference_id: params.userId,
+    subscription_data: { metadata: { supabase_user_id: params.userId } },
+    success_url: params.successUrl,
+    cancel_url: params.cancelUrl,
+    adaptive_pricing: { enabled: false },
+  };
+}
+
 export interface BillingStore {
   // The stored Stripe customer id for this user, or null.
   findCustomer(userId: string): Promise<string | null>;

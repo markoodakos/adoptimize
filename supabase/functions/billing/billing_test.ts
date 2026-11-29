@@ -2,6 +2,7 @@ import {
   ALLOWED_ORIGINS,
   authenticateAccessToken,
   BillingError,
+  checkoutSessionParams,
   ConfigError,
   CORS_HEADERS,
   customerIdempotencyKey,
@@ -450,6 +451,33 @@ Deno.test("verified users pass; anonymous, malformed and outage cases do not", a
   assertEquals(
     await authenticateAccessToken("jwt", authEnv(authClient({ error: { name: "AuthRetryableFetchError", status: 0 } }, []))),
     { ok: false, reason: "unavailable" },
+  );
+});
+
+// --- Checkout Session body ---
+
+Deno.test("Checkout Session pins USD (Adaptive Pricing off) and carries only server-side values", async () => {
+  const body = checkoutSessionParams({
+    customerId: "cus_123",
+    priceId: PRICES.pro,
+    userId: USER_ID,
+    successUrl: `${PRODUCTION_ORIGIN}/settings?billing=success`,
+    cancelUrl: `${PRODUCTION_ORIGIN}/pricing?billing=cancelled`,
+  });
+  assertEquals(body, {
+    mode: "subscription",
+    customer: "cus_123",
+    line_items: [{ price: PRICES.pro, quantity: 1 }],
+    client_reference_id: USER_ID,
+    subscription_data: { metadata: { supabase_user_id: USER_ID } },
+    success_url: `${PRODUCTION_ORIGIN}/settings?billing=success`,
+    cancel_url: `${PRODUCTION_ORIGIN}/pricing?billing=cancelled`,
+    adaptive_pricing: { enabled: false },
+  });
+  const index = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  assert(
+    index.includes("checkout.sessions.create(checkoutSessionParams(params))"),
+    "index.ts must build the Checkout Session with checkoutSessionParams",
   );
 });
 
