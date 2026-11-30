@@ -98,7 +98,7 @@ recommendations for every ad account.
 ### AI & APIs
 | Technology | Purpose |
 |---|---|
-| OpenAI GPT-5 mini | Ad analysis engine |
+| OpenAI GPT-6 Luna | Ad analysis engine |
 | OpenAI Chat Completions API | AI recommendations |
 | Stripe (test mode) | Hosted Checkout, Customer Portal, webhooks |
 
@@ -143,7 +143,7 @@ recommendations for every ad account.
                │
                ▼
 ┌─────────────────────────────────────┐
-│  OpenAI API (GPT-5 mini)            │
+│  OpenAI API (GPT-6 Luna)            │
 │  Stripe (test mode)                 │
 └─────────────────────────────────────┘
 ```
@@ -247,7 +247,7 @@ Edge Function calculates:
   - CTR, CPC, Conversion Rate
          │
          ▼
-OpenAI GPT-5 mini analyzes metrics
+OpenAI GPT-6 Luna analyzes metrics
 and returns 3-5 prioritized
 actionable recommendations
          │
@@ -310,7 +310,7 @@ Back from Stripe Checkout
 - The frontend is hosted on Vercel.
 - Dashboard, campaigns, analytics and notification figures are demo data.
 - Billing is real Stripe in test mode only: no real charges, and plans unlock nothing.
-- Auth is real (Supabase). AI analysis is real (OpenAI `gpt-5-mini` via the
+- Auth is real (Supabase). AI analysis is real (OpenAI `gpt-6-luna` via the
   `analyze-ad-account` edge function) and rate limited; the metrics sent for analysis
   are the demo account's numbers, or the visitor's edits of them. Edits live only in
   the browser tab (sessionStorage); nothing is saved to Supabase.
