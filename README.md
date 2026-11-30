@@ -53,10 +53,8 @@ recommendations for every ad account.
   Stripe test customer (if any), then the account,
   profile, AI usage counts and billing records through
   the `delete-account` edge function
-- **Dark by Default** — The app pages start dark, with a
-  light/dark toggle in the top bar and Settings; the choice
-  is kept in the browser. The landing, pricing and privacy
-  pages are always dark
+- **Dark Only** — Every page uses one dark look; there is
+  no theme setting
 - **Notifications Panel** — Alerts list with
   mark-as-read functionality (demo data)
 - **Pricing Plans** — Three-tier pricing (Starter,

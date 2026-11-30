@@ -40,7 +40,7 @@ describe("PrivacyPage", () => {
   it("has the title, the date and the 12 numbered sections", async () => {
     await renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeTruthy();
-    expect(screen.getByText("Last updated: 29 November 2026")).toBeTruthy();
+    expect(screen.getByText("Last updated: 30 November 2026")).toBeTruthy();
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(headings).toHaveLength(12);
     expect(headings[0]).toBe("1. Who runs AdOptimize");
