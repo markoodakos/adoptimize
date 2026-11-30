@@ -8,7 +8,7 @@ hard-coded mock data.
 
 ## Stack
 Vite + React 18 + TypeScript, Tailwind + shadcn/ui, Recharts, React Router,
-Supabase (Auth, Postgres, Edge Functions on Deno), OpenAI (`gpt-5-mini`),
+Supabase (Auth, Postgres, Edge Functions on Deno), OpenAI (`gpt-6-luna`),
 Stripe test mode (`npm:stripe@23.2.0`, API `2026-11-18.endive`), hosted on Vercel.
 
 ## Commands
