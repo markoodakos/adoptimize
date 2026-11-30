@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LayoutDashboard, CreditCard, Megaphone, BarChart2, Tag, Settings, X, LogOut, LogIn, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import logoLight from "@/assets/brand/adoptimize_logo_light.svg";
 import logoDark from "@/assets/brand/adoptimize_logo_dark.svg";
 import { supabase } from "@/integrations/supabase/client";
 import { useLocation, useNavigate } from "react-router";
@@ -38,9 +37,6 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const showConnectBtn = location.pathname !== "/settings";
-  const [isDark, setIsDark] = useState(
-    () => document.documentElement.classList.contains("dark")
-  );
   // Each page mounts its own Sidebar, so the stored value is read once per page.
   const [collapsed, setCollapsed] = useState(readCollapsed);
   // Classes that apply only on desktop while collapsed; the mobile drawer always shows labels.
@@ -70,17 +66,6 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
     await supabase.auth.signOut();
     navigate("/login");
   };
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.classList.contains("dark"));
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <>
@@ -119,7 +104,7 @@ const Sidebar = ({ isOpen, onClose, onConnectClick }: SidebarProps) => {
         {/* Logo: the mark alone when collapsed */}
         <div className={`flex items-center gap-2.5 pb-8 ${whenCollapsed("lg:justify-center")}`}>
           <img
-            src={isDark ? logoDark : logoLight}
+            src={logoDark}
             alt="AdOptimize"
             className={`h-7 w-auto object-contain object-left ${whenCollapsed("lg:hidden")}`}
           />

@@ -9,9 +9,7 @@ import DeleteAccountDialog from "@/components/auth/DeleteAccountDialog";
 import BillingCard from "@/components/billing/BillingCard";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { Sun, Moon } from "lucide-react";
 import { initialNotifications } from "@/data/mockData";
-import { isDarkTheme, setTheme } from "@/lib/theme";
 
 const SettingsPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -25,17 +23,10 @@ const SettingsPage = () => {
   };
   const { profile } = useAuth();
   const navigate = useNavigate();
-  const [isDark, setIsDark] = useState(isDarkTheme);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     navigate("/login");
-  };
-
-  const toggleTheme = () => {
-    const next = !isDarkTheme();
-    setTheme(next ? "dark" : "light");
-    setIsDark(next);
   };
 
   return (
@@ -76,23 +67,6 @@ const SettingsPage = () => {
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground mt-4">Profile editing coming soon</p>
-              </div>
-
-              {/* Appearance */}
-              <div className="bg-card rounded-xl border border-border p-6">
-                <h2 className="font-semibold text-base text-foreground mb-4">Appearance</h2>
-                <div className="flex justify-between items-center">
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Theme</p>
-                    <p className="text-xs text-muted-foreground">Choose your preferred theme</p>
-                  </div>
-                  <button
-                    onClick={toggleTheme}
-                    className="flex items-center gap-2 border border-border rounded-lg px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
-                  >
-                    {isDark ? <><Moon size={16} /> Dark</> : <><Sun size={16} /> Light</>}
-                  </button>
-                </div>
               </div>
 
               {/* Billing (Stripe test mode) */}

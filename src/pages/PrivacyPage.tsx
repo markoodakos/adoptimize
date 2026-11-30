@@ -26,7 +26,7 @@ const PrivacyPage = () => {
           ].join(" ")}
         >
           <h1>Privacy Policy</h1>
-          <p className="text-sm text-white/45">Last updated: 29 November 2026</p>
+          <p className="text-sm text-white/45">Last updated: 30 November 2026</p>
 
           <p>
             AdOptimize is a portfolio demo of an ad-optimization app. This page explains what
@@ -172,7 +172,7 @@ const PrivacyPage = () => {
           </p>
           <ul>
             <li>your sign-in session (if you sign in)</li>
-            <li>your light/dark theme choice and whether the sidebar is collapsed</li>
+            <li>whether the sidebar is collapsed</li>
             <li>
               temporary demo edits and the page to return to after Google sign-in (cleared when you
               close the tab)
