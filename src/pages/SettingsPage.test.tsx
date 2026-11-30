@@ -275,10 +275,10 @@ describe("Settings billing section", () => {
     from.mockImplementation(fromTables);
   });
 
-  it("shows the Billing card between Appearance and Account", async () => {
+  it("shows the Billing card between Profile and Account", async () => {
     await renderPage();
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Profile", "Appearance", "Billing", "Account", "Danger Zone"]);
+    expect(headings).toEqual(["Profile", "Billing", "Account", "Danger Zone"]);
     expect(screen.getByText("Starter (free)")).toBeTruthy();
   });
 });

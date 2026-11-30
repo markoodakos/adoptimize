@@ -17,22 +17,17 @@
 
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Same colors as --background in src/index.css, so a fresh tab paints the theme background
-         before the CSS bundle loads. -->
+    <!-- Same color as --background in src/index.css, so a fresh tab paints dark before the CSS
+         bundle loads. -->
     <style>
       html { background: #0A0A0A; color-scheme: dark; }
-      html:not(.dark) { background: #FCFCFC; color-scheme: light; }
     </style>
 
     <script>
-      // Dark by default (class on <html>); a stored light choice is applied before first paint.
-      (function () {
-        try {
-          if (localStorage.getItem('adoptimize-theme') === 'light') {
-            document.documentElement.classList.remove('dark');
-          }
-        } catch (e) {}
-      })();
+      // Light mode was removed; clear the choice older visits stored.
+      try {
+        localStorage.removeItem('adoptimize-theme');
+      } catch (e) {}
     </script>
   </head>
 

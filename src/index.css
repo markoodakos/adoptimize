@@ -12,60 +12,14 @@
     --color-offwhite: 0 0% 99%;
     --color-nearblack: 0 0% 2%;
 
-    /* Semantic — Light Mode */
-    --background: 0 0% 99%;
-    --foreground: 0 0% 2%;
-    --sidebar-bg: 0 0% 96%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 2%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 174 100% 14%;
-    --primary: 174 100% 14%;
-    --primary-foreground: 74 60% 55%;
-    --accent: 74 60% 55%;
-    --accent-foreground: 0 0% 2%;
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 2%;
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 40%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 2%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 99%;
-
-    /* Status */
-    --success: 142 71% 45%;
-    --warning: 38 92% 50%;
-
-    /* Charts: Facebook, Instagram, YouTube, then spare series */
-    --chart-1: 173.7 73.1% 20.4%; /* #0E5A52 */
-    --chart-2: 75.7 63.3% 33.1%; /* #6E8A1F */
-    --chart-3: 205.6 48.5% 46.5%; /* #3D7FB0 */
-    --chart-4: 35.6 80.6% 36.5%; /* #A86B12 */
-    --chart-5: 211.3 9.4% 48%; /* #6F7A86 */
-
     /* Spacing & Shape */
     --radius: 0.5rem;
     --radius-card: 12px;
     --radius-btn: 8px;
     --radius-pill: 999px;
 
-    /* Shadows */
-    --shadow-card: 0 1px 4px hsl(0 0% 0% / 0.06);
-
     /* Transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-    /* Sidebar */
-    --sidebar-background: 0 0% 96%;
-    --sidebar-foreground: 0 0% 2%;
-    --sidebar-primary: 174 100% 14%;
-    --sidebar-primary-foreground: 74 60% 55%;
-    --sidebar-accent: 74 60% 55%;
-    --sidebar-accent-foreground: 0 0% 2%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 174 100% 14%;
   }
 
   /* Dark: neutral near-black surfaces. Lime (--primary, the landing page lime) is the single
