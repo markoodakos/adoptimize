@@ -19,13 +19,13 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-// Route guarding is under test here, not the pages themselves.
+// Route guarding is under test here, not the pages themselves. LoginPage is real,
+// since its forward to ?next= is part of the email-confirmation return.
 vi.mock("./pages/DashboardLayout", () => ({ default: () => <p>Dashboard page</p> }));
 vi.mock("./pages/AdAccountsPage", () => ({ default: () => <p>Ad accounts page</p> }));
 vi.mock("./pages/CampaignsPage", () => ({ default: () => <p>Campaigns page</p> }));
 vi.mock("./pages/AnalyticsPage", () => ({ default: () => <p>Analytics page</p> }));
 vi.mock("./pages/SettingsPage", () => ({ default: () => <p>Settings page</p> }));
-vi.mock("./pages/LoginPage", () => ({ default: () => <p>Login page</p> }));
 
 const Location = () => {
   const location = useLocation();
@@ -80,7 +80,7 @@ describe("AppRoutes", () => {
   it("sends a guest from /settings to sign in with a return path", async () => {
     signedOut();
     renderAt("/settings");
-    expect(await screen.findByText("Login page")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
     expect(screen.getByTestId("location").textContent).toBe("/login?next=%2Fsettings");
     expect(screen.queryByText("Settings page")).toBeNull();
   });
@@ -95,6 +95,18 @@ describe("AppRoutes", () => {
     signedIn();
     renderAt(path);
     expect(await screen.findByText(text)).toBeTruthy();
+  });
+
+  it.each([
+    ["/settings", "Settings page"],
+    ["/pricing", "Simple, transparent pricing"],
+    ["/ad-accounts", "Ad accounts page"],
+  ])("forwards a confirmed sign-up from /login?next=%s to that page", async (next, text) => {
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    signedIn();
+    renderAt(`/login?next=${encodeURIComponent(next)}`);
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(screen.getByTestId("location").textContent).toBe(next);
   });
 
   it("returns a user to the saved page after Google sign-in lands on /dashboard", async () => {

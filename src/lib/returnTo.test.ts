@@ -1,6 +1,7 @@
 import {
   OAUTH_RETURN_TTL_MS,
   clearOAuthReturn,
+  emailConfirmRedirect,
   peekOAuthReturn,
   safeNext,
   saveOAuthReturn,
@@ -40,6 +41,27 @@ describe("signInPath", () => {
 
   it("never carries an unsafe next", () => {
     expect(signInPath("//evil.example")).toBe("/login?next=%2Fdashboard");
+  });
+});
+
+describe("emailConfirmRedirect", () => {
+  it("points the confirmation link at /login with a safe next on the given origin", () => {
+    expect(emailConfirmRedirect("/pricing", "https://app.example")).toBe(
+      "https://app.example/login?next=%2Fpricing",
+    );
+    expect(emailConfirmRedirect("/settings", "http://localhost:8080")).toBe(
+      "http://localhost:8080/login?next=%2Fsettings",
+    );
+  });
+
+  it("never carries an unsafe next", () => {
+    expect(emailConfirmRedirect("https://evil.example", "https://app.example")).toBe(
+      "https://app.example/login?next=%2Fdashboard",
+    );
+  });
+
+  it("uses this page's origin by default", () => {
+    expect(emailConfirmRedirect("/ad-accounts")).toBe(`${window.location.origin}/login?next=%2Fad-accounts`);
   });
 });
 

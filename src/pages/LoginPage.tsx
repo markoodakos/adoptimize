@@ -5,11 +5,27 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { clearOAuthReturn, safeNext, saveOAuthReturn, signInPath } from "@/lib/returnTo";
 
+// The email-signup confirmation link returns here (see emailConfirmRedirect). An
+// expired or used link arrives as e.g. #error=access_denied&error_code=otp_expired;
+// supabase-js has already read the URL by the time this page renders.
+const hashHasLinkError = () => {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  return params.has("error") || params.has("error_code");
+};
+
 const LoginPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const next = safeNext(searchParams.get("next"));
   const [checking, setChecking] = useState(true);
+  const [linkError] = useState(hashHasLinkError);
+
+  useEffect(() => {
+    // Drop the error from the address so a refresh doesn't show the notice again.
+    if (!linkError) return;
+    const { pathname, search } = window.location;
+    window.history.replaceState(window.history.state, "", pathname + search);
+  }, [linkError]);
 
   useEffect(() => {
     supabase.auth.getSession().then(
@@ -70,6 +86,16 @@ const LoginPage = () => {
       <p className="text-sm text-muted-foreground mt-1 mb-8">
         Sign in to your AdOptimize account
       </p>
+
+      {linkError && (
+        <p
+          role="alert"
+          className="-mt-4 mb-6 rounded-md border border-border bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground"
+        >
+          This confirmation link has expired or was already used. If you&apos;ve confirmed your
+          email, sign in below; otherwise sign up again.
+        </p>
+      )}
 
       <form onSubmit={handleSubmit}>
         <div className="flex flex-col gap-5">

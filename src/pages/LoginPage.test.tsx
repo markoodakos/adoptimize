@@ -104,3 +104,53 @@ describe("LoginPage return path", () => {
     await waitFor(() => expect(screen.getByTestId("location").textContent).toBe("/analytics"));
   });
 });
+
+describe("LoginPage confirmation link error", () => {
+  const NOTICE = /This confirmation link has expired or was already used/;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.history.replaceState(null, "", "/");
+  });
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it.each([
+    "#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired",
+    "#error_code=otp_expired",
+  ])("explains an expired or used link (%s) and keeps the form", async (hash) => {
+    window.history.replaceState({ idx: 0 }, "", `/login?next=%2Fpricing${hash}`);
+    getSession.mockResolvedValue(noSession);
+    await renderLogin("/login?next=%2Fpricing");
+
+    expect(screen.getByRole("alert").textContent).toMatch(NOTICE);
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Sign up" }).getAttribute("href")).toBe("/signup?next=%2Fpricing");
+  });
+
+  it("clears the error from the address so a refresh doesn't show it again", async () => {
+    window.history.replaceState({ idx: 0 }, "", "/login?next=%2Fpricing#error=access_denied&error_code=otp_expired");
+    getSession.mockResolvedValue(noSession);
+    await renderLogin("/login?next=%2Fpricing");
+
+    expect(window.location.hash).toBe("");
+    expect(window.location.pathname + window.location.search).toBe("/login?next=%2Fpricing");
+    expect(window.history.state).toEqual({ idx: 0 });
+  });
+
+  it("shows no notice without an error in the address", async () => {
+    window.history.replaceState(null, "", "/login?next=%2Fpricing#something=else");
+    getSession.mockResolvedValue(noSession);
+    await renderLogin("/login?next=%2Fpricing");
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(window.location.hash).toBe("#something=else");
+  });
+
+  it("still sends a signed-in user to next", async () => {
+    window.history.replaceState(null, "", "/login?next=%2Fsettings#error_code=otp_expired");
+    getSession.mockResolvedValue(userSession());
+    await renderLogin("/login?next=%2Fsettings");
+
+    await waitFor(() => expect(screen.getByTestId("location").textContent).toBe("/settings"));
+  });
+});

@@ -24,6 +24,12 @@ export function signInPath(next: string, base: "/login" | "/signup" = "/login"):
   return `${base}?next=${encodeURIComponent(safeNext(next))}`;
 }
 
+// The email-signup confirmation link opens /login?next=... in a new tab (on the
+// Supabase allow-list via /**); LoginPage forwards a signed-in user to next.
+export function emailConfirmRedirect(next: string, origin: string = window.location.origin): string {
+  return origin + signInPath(next);
+}
+
 // Google OAuth always redirects to /dashboard (already on the Supabase allow-list),
 // so the page to return to is kept in this tab's sessionStorage for a short time.
 export function saveOAuthReturn(next: string, now: number = Date.now()): void {
