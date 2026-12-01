@@ -273,9 +273,8 @@ Logged-out users on demo routes
   "Run analysis" opens a sign-in prompt and never
   calls the edge function. Edits are kept in this
   tab's sessionStorage, so after sign-in they are
-  back on the same page with their edits (not after
-  an email-signup confirmation, which opens a new
-  tab). The analysis does not start on its own.
+  back on the same page with their edits. The
+  analysis does not start on its own.
 
 Logged-out users visiting /settings
 → Redirected to /login?next=/settings
@@ -288,6 +287,14 @@ After sign-in (email or Google)
 → Back to the page given by ?next= (known app
   routes and /pricing only; anything else goes
   to /dashboard)
+
+After email sign-up (confirmation link)
+→ The link opens a new tab at /login?next=…,
+  which forwards to that page signed in (without
+  the demo edits, which stay in the original tab).
+  The original tab, still on "Check your email",
+  follows to the same page with its edits. An
+  expired or used link shows a notice on /login.
 
 Guests choosing Pro or Agency on /pricing
 → Sent to /signup?next=/pricing; after sign-in
