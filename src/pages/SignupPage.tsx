@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { Eye, EyeOff, Mail } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
-import { safeNext, saveOAuthReturn, signInPath } from "@/lib/returnTo";
+import { emailConfirmRedirect, safeNext, saveOAuthReturn, signInPath } from "@/lib/returnTo";
 
 const getStrength = (pwd: string) => {
   if (pwd.length === 0) return 0;
@@ -58,6 +58,19 @@ const SignupPage = () => {
   const [resendLoading, setResendLoading] = useState(false);
   const [resendSent, setResendSent] = useState(false);
 
+  // Confirming in another tab of this browser signs this tab in as well
+  // (supabase-js broadcasts SIGNED_IN, and re-checks storage when the tab is
+  // shown again). Follow it to next, where this tab's demo edits still are.
+  useEffect(() => {
+    if (!submitted) return;
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session) navigate(next, { replace: true });
+    });
+    return () => subscription.unsubscribe();
+  }, [submitted, next, navigate]);
+
   if (checking) return null;
 
   const strength = getStrength(password);
@@ -76,6 +89,7 @@ const SignupPage = () => {
       password,
       options: {
         data: { full_name: fullName },
+        emailRedirectTo: emailConfirmRedirect(next),
       },
     });
     if (error) {
@@ -106,6 +120,7 @@ const SignupPage = () => {
     await supabase.auth.resend({
       type: "signup",
       email: submittedEmail,
+      options: { emailRedirectTo: emailConfirmRedirect(next) },
     });
     setResendLoading(false);
     setResendSent(true);
