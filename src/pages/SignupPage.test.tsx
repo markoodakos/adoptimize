@@ -56,7 +56,10 @@ const submitForm = async () => {
 };
 
 // The callback the check-email view registered, if any.
-const authListener = (): AuthCallback | undefined => onAuthStateChange.mock.calls.at(-1)?.[0];
+const authListener = (): AuthCallback | undefined => {
+  const { calls } = onAuthStateChange.mock;
+  return calls[calls.length - 1]?.[0];
+};
 
 describe("SignupPage privacy link", () => {
   it("opens the privacy policy in a new tab so the form is kept", async () => {
