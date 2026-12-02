@@ -6,6 +6,8 @@ Billing is real Stripe in TEST MODE only (`billing` and `stripe-webhook` edge fu
 plans unlock nothing. Dashboard, campaign, analytics and notification figures are
 hard-coded mock data.
 
+Production: https://adoptimize.odako.dev
+
 ## Stack
 Vite + React 18 + TypeScript, Tailwind + shadcn/ui, Recharts, React Router,
 Supabase (Auth, Postgres, Edge Functions on Deno), OpenAI (`gpt-6-luna`),
