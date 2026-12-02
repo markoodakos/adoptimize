@@ -23,7 +23,7 @@ cd supabase/functions/delete-account && deno test --frozen --allow-read
 cd supabase/functions/billing && deno test --frozen --allow-read
 cd supabase/functions/stripe-webhook && deno test --frozen --allow-read
 ```
-Deno must be installed for the last four commands (20, 27, 26 and 21 tests pass as of the
+Deno must be installed for the last four commands (20, 27, 27 and 21 tests pass as of the
 last run).
 `supabase/tests/analyze_usage_concurrency.ts` needs a disposable local Postgres and is not
 part of the normal checks.

@@ -16,10 +16,15 @@ export const MAX_BODY_BYTES = 1024;
 
 // Return URLs are built only from these. The request's Origin header can pick one of
 // them; anything else (including a missing header) falls back to production.
-export const PRODUCTION_ORIGIN = "https://adoptimize-030ba79e.vercel.app";
+export const PRODUCTION_ORIGIN = "https://adoptimize.odako.dev";
+// The old Vercel address stays allowed while the move settles (it redirects to
+// production once the switch is done); remove it the next time this function is
+// deployed for another reason.
+export const LEGACY_ORIGIN = "https://adoptimize-030ba79e.vercel.app";
 export const ALLOWED_ORIGINS: readonly string[] = [
   "http://localhost:8080",
   PRODUCTION_ORIGIN,
+  LEGACY_ORIGIN,
 ];
 
 export const CHECKOUT_URL_PREFIX = "https://checkout.stripe.com/";
