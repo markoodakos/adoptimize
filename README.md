@@ -10,7 +10,7 @@
 
 ## 🚀 Live Demo
 
-🔗 [adoptimize-030ba79e.vercel.app](https://adoptimize-030ba79e.vercel.app/)
+🔗 [adoptimize.odako.dev](https://adoptimize.odako.dev/)
 
 ---
 
@@ -198,9 +198,10 @@ across all users, and a 60-second cooldown per user.
 
 Billing (Stripe test mode): the browser sends the `billing` function only
 `{action: "checkout", plan: "pro" | "agency"}` or `{action: "portal"}`. The function maps the
-plan to a price id from its secrets, builds return URLs from a fixed list (localhost:8080 and
-the production site), takes the user from the access token, reuses one Stripe customer per
-user, refuses a second subscription (409), and refuses live keys. `stripe-webhook` has JWT
+plan to a price id from its secrets, builds return URLs from a fixed list (localhost:8080, the
+production site, plus the old vercel.app address during the move), takes the user from the
+access token, reuses one Stripe customer per user, refuses a second subscription (409), and
+refuses live keys. `stripe-webhook` has JWT
 checks off and verifies the `Stripe-Signature` header instead; each event only triggers a
 fresh read of the subscription from Stripe, which is then upserted, so duplicate or
 out-of-order events can't store stale data. Plans don't change any limit.
@@ -312,7 +313,7 @@ Back from Stripe Checkout
 
 ## ☁️ Hosting and Demo Data
 
-- The frontend is hosted on Vercel.
+- The frontend is hosted on Vercel at adoptimize.odako.dev.
 - Dashboard, campaigns, analytics and notification figures are demo data.
 - Billing is real Stripe in test mode only: no real charges, and plans unlock nothing.
 - Auth is real (Supabase). AI analysis is real (OpenAI `gpt-6-luna` via the

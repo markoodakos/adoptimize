@@ -8,6 +8,7 @@ import {
   customerIdempotencyKey,
   handleBillingRequest,
   isTestSecretKey,
+  LEGACY_ORIGIN,
   loadBillingConfig,
   parseBillingRequest,
   pickOrigin,
@@ -254,9 +255,23 @@ Deno.test("parseBillingRequest accepts exactly the two shapes", () => {
 // --- origins ---
 
 Deno.test("return URLs come only from the allowlist; other origins get production", async () => {
-  assertEquals(ALLOWED_ORIGINS, ["http://localhost:8080", "https://adoptimize-030ba79e.vercel.app"]);
+  assertEquals(PRODUCTION_ORIGIN, "https://adoptimize.odako.dev");
+  assertEquals(ALLOWED_ORIGINS, [
+    "http://localhost:8080",
+    "https://adoptimize.odako.dev",
+    "https://adoptimize-030ba79e.vercel.app",
+  ]);
   assertEquals(pickOrigin("http://localhost:8080"), "http://localhost:8080");
-  for (const origin of [null, "https://evil.example", "http://localhost:8081", "https://adoptimize-030ba79e.vercel.app.evil.example", "null"]) {
+  for (const origin of [
+    null,
+    "https://evil.example",
+    "http://localhost:8081",
+    "https://adoptimize.odako.dev.evil.example",
+    "https://adoptimize-030ba79e.vercel.app.evil.example",
+    "http://adoptimize.odako.dev",
+    "https://odako.dev",
+    "null",
+  ]) {
     assertEquals(pickOrigin(origin), PRODUCTION_ORIGIN, String(origin));
   }
 
@@ -268,6 +283,20 @@ Deno.test("return URLs come only from the allowlist; other origins get productio
   await handleBillingRequest(post({ action: "checkout", plan: "pro" }, { origin: "https://evil.example" }), evil.d);
   assertEquals(evil.state.checkoutParams[0].successUrl, `${PRODUCTION_ORIGIN}/settings?billing=success`);
   assertEquals(evil.state.checkoutParams[0].cancelUrl, `${PRODUCTION_ORIGIN}/pricing?billing=cancelled`);
+});
+
+Deno.test("the new domain and, during the move, the old Vercel address each get their own return URLs", async () => {
+  for (const origin of ["https://adoptimize.odako.dev", LEGACY_ORIGIN]) {
+    assertEquals(pickOrigin(origin), origin);
+    const checkout = deps();
+    await handleBillingRequest(post({ action: "checkout", plan: "pro" }, { origin }), checkout.d);
+    assertEquals(checkout.state.checkoutParams[0].successUrl, `${origin}/settings?billing=success`);
+    assertEquals(checkout.state.checkoutParams[0].cancelUrl, `${origin}/pricing?billing=cancelled`);
+
+    const portal = deps({ storedCustomer: "cus_Existing1" });
+    await handleBillingRequest(post({ action: "portal" }, { origin }), portal.d);
+    assert(portal.state.calls.includes(`portal:cus_Existing1:${origin}/settings`), origin);
+  }
 });
 
 // --- portal ---
