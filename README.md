@@ -368,12 +368,12 @@ restricted `rk_test_` key, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_AGENCY`,
 
 ## 👤 About the Developer
 
-**Marko Odak**
+**Marko Odak**\
 Developer, [ODAKO](https://odako.dev)
 
 I build web apps and SaaS products for founders and businesses; AdOptimize shows the full stack end to end.
 
-🔗 [LinkedIn](https://www.linkedin.com/in/marko-odak-a229a9381/)
+🔗 [LinkedIn](https://www.linkedin.com/in/marko-odak-a229a9381/)\
 🐙 [GitHub](https://github.com/markoodakos)
 
 ---
