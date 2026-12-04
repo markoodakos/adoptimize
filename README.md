@@ -369,12 +369,9 @@ restricted `rk_test_` key, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_AGENCY`,
 ## 👤 About the Developer
 
 **Marko Odak**
-Built by [ODAKO](https://odako.dev)
+Developer, [ODAKO](https://odako.dev)
 
-Built by a developer who understands both 
-the technical and strategic side of digital 
-advertising. AdOptimize is designed to be 
-the tool that was always missing.
+I build web apps and SaaS products for founders and businesses; AdOptimize shows the full stack end to end.
 
 🔗 [LinkedIn](https://www.linkedin.com/in/marko-odak-a229a9381/)
 🐙 [GitHub](https://github.com/markoodakos)
@@ -388,4 +385,4 @@ Portfolio demo: real auth and AI analysis, mock dashboard data.
 © 2026 ODAKO. All rights reserved; this repository has no open-source license.
 
 ---
-*Built with React, TypeScript, Supabase, and OpenAI.*
+*Built by [ODAKO](https://odako.dev) with React, TypeScript, Supabase, and OpenAI.*
