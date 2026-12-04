@@ -1,8 +1,8 @@
 # AdOptimize — AI-Powered Ad Optimization SaaS
 
-> Scale your Facebook, Instagram and YouTube ads 
-> smarter, faster and safer — with AI-powered 
-> insights in one clean, conversion-focused dashboard.
+> AI-powered insights for Facebook, Instagram and YouTube
+> ads in one clean, conversion-focused dashboard —
+> demo data, real AI analysis.
 
 ![AdOptimize Dashboard](public/images/screen-dashboard.png)
 
@@ -21,11 +21,11 @@ for digital marketing agencies and performance
 marketers who manage ad campaigns across multiple 
 platforms.
 
-Instead of switching between Facebook Ads Manager, 
-Google Ads, and YouTube Studio, AdOptimize brings 
-everything into a single, clean dashboard — powered 
-by AI analysis that delivers instant, actionable 
-recommendations for every ad account.
+AdOptimize shows Facebook, Instagram and YouTube ad
+accounts in a single, clean dashboard. The accounts
+and figures are demo data (no ad platform is
+connected); the AI analysis is real and delivers
+actionable recommendations for every ad account.
 
 ---
 
@@ -113,7 +113,7 @@ recommendations for every ad account.
 ```
 ┌─────────────────────────────────────┐
 │           React Frontend            │
-│     (Vite + TypeScript)   │
+│         (Vite + TypeScript)         │
 └──────────────┬──────────────────────┘
                │
                ▼
@@ -165,7 +165,6 @@ adoptimize/
 │   │   └── stripe-webhook/       # Deno edge function (signed Stripe events → billing tables)
 │   ├── migrations/       # Usage limits, account deletion, billing tables
 │   └── tests/            # Usage-limit SQL and concurrency checks
-├── e2e/                  # Playwright setup
 ├── public/               # Favicons and screenshots
 └── docs/                 # DECISIONS.md
 ```
@@ -346,13 +345,19 @@ npm run dev
 
 Open `http://localhost:8080` in your browser.
 
+A local run talks to the live demo's Supabase project (its URL and publishable key are in
+`src/integrations/supabase/client.ts`): sign-ups create real users there, and analyses
+count toward the shared limit of 50 per day. To use your own Supabase project, change
+`client.ts`.
+
 ### Environment
 Supabase credentials are configured directly 
 in `src/integrations/supabase/client.ts` 
 
-The billing edge functions read Stripe test-mode secrets from the Supabase project
-(`STRIPE_SECRET_KEY` as a restricted `rk_test_` key, `STRIPE_PRICE_PRO`,
-`STRIPE_PRICE_AGENCY`, `STRIPE_WEBHOOK_SECRET`). Live keys are refused.
+The edge functions read their secrets from the Supabase project: `OPENAI_API_KEY`
+(`analyze-ad-account`) and the Stripe test-mode secrets (`STRIPE_SECRET_KEY` as a
+restricted `rk_test_` key, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_AGENCY`,
+`STRIPE_WEBHOOK_SECRET`). Live keys are refused.
 
 ## 🗺 Planned
 
@@ -363,15 +368,12 @@ The billing edge functions read Stripe test-mode secrets from the Supabase proje
 
 ## 👤 About the Developer
 
-**Marko Odak**
-Founder & Developer, AdOptimize
+**Marko Odak**\
+Developer, [ODAKO](https://odako.dev)
 
-Built by a developer who understands both 
-the technical and strategic side of digital 
-advertising. AdOptimize is designed to be 
-the tool that was always missing.
+I build web apps and SaaS products for founders and businesses; AdOptimize shows the full stack end to end.
 
-🔗 [LinkedIn](https://www.linkedin.com/in/marko-odak-a229a9381/)
+🔗 [LinkedIn](https://www.linkedin.com/in/marko-odak-a229a9381/)\
 🐙 [GitHub](https://github.com/markoodakos)
 
 ---
@@ -380,5 +382,7 @@ the tool that was always missing.
 
 Portfolio demo: real auth and AI analysis, mock dashboard data.
 
+© 2026 ODAKO. All rights reserved; this repository has no open-source license.
+
 ---
-*Built with React, TypeScript, Supabase, and OpenAI.*
+*Built by [ODAKO](https://odako.dev) with React, TypeScript, Supabase, and OpenAI.*
