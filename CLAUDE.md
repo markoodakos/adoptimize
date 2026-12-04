@@ -37,7 +37,6 @@ part of the normal checks.
   `supabase gen types typescript --linked --schema public`)
 - `supabase/functions/{analyze-ad-account,delete-account,billing,stripe-webhook}` edge
   functions; `supabase/migrations` usage-limit, account-deletion and billing SQL
-- `e2e/` Playwright setup (no specs yet)
 
 ## Rules
 - npm only. No bun, yarn or pnpm; keep `package-lock.json` as the only lockfile.

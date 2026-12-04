@@ -24,3 +24,11 @@ dist-ssr
 *.sw?
 .env
 .env.local
+.env.*
+!.env.example
+
+# Deploy and test output
+.vercel/
+e2e/.auth/
+playwright-report/
+test-results/
