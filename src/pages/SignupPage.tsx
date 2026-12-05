@@ -57,6 +57,7 @@ const SignupPage = () => {
   const [submittedEmail, setSubmittedEmail] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
   const [resendSent, setResendSent] = useState(false);
+  const [resendError, setResendError] = useState<string | null>(null);
 
   // Confirming in another tab of this browser signs this tab in as well
   // (supabase-js broadcasts SIGNED_IN, and re-checks storage when the tab is
@@ -117,13 +118,22 @@ const SignupPage = () => {
 
   const handleResend = async () => {
     setResendLoading(true);
-    await supabase.auth.resend({
+    setResendError(null);
+    const { error } = await supabase.auth.resend({
       type: "signup",
       email: submittedEmail,
       options: { emailRedirectTo: emailConfirmRedirect(next) },
     });
     setResendLoading(false);
-    setResendSent(true);
+    if (error) {
+      setResendError(
+        error.status === 429
+          ? "We can't send another email right now. Please try again later."
+          : error.message,
+      );
+    } else {
+      setResendSent(true);
+    }
   };
 
   return (
@@ -157,8 +167,13 @@ const SignupPage = () => {
                 disabled={resendLoading}
                 className="text-sm text-primary underline cursor-pointer disabled:opacity-50"
               >
-                {resendLoading ? "Sending..." : "Resend email"}
+                {resendLoading ? "Sending..." : "Send it again"}
               </button>
+            )}
+            {resendError && (
+              <p role="alert" className="text-sm text-destructive max-w-[360px]">
+                {resendError}
+              </p>
             )}
           </div>
           <Link

@@ -109,7 +109,7 @@ describe("SignupPage email confirmation return", () => {
     await renderSignup("/signup?next=%2Fad-accounts");
     await submitForm();
 
-    fireEvent.click(screen.getByRole("button", { name: "Resend email" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send it again" }));
 
     await waitFor(() => expect(resend).toHaveBeenCalledTimes(1));
     expect(resend).toHaveBeenCalledWith({
@@ -157,5 +157,61 @@ describe("SignupPage email confirmation return", () => {
 
     view.unmount();
     expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("SignupPage resend", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getSession.mockResolvedValue(noSession);
+    signUp.mockResolvedValue({ data: { user: null, session: null }, error: null });
+    resend.mockResolvedValue({ data: {}, error: null });
+    onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe } } });
+  });
+
+  const sendAgain = () => fireEvent.click(screen.getByRole("button", { name: "Send it again" }));
+
+  it("confirms a resend that Supabase accepted", async () => {
+    await renderSignup("/signup");
+    await submitForm();
+    sendAgain();
+
+    expect(await screen.findByText("Email sent!")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows the error instead of a confirmation when the resend fails", async () => {
+    resend.mockResolvedValue({ data: {}, error: { message: "Error sending confirmation email", status: 500 } });
+    await renderSignup("/signup");
+    await submitForm();
+    sendAgain();
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Error sending confirmation email");
+    expect(screen.queryByText("Email sent!")).toBeNull();
+    expect(screen.getByRole("button", { name: "Send it again" })).toBeTruthy();
+  });
+
+  it("says to try again later when the resend is rate limited", async () => {
+    resend.mockResolvedValue({ data: {}, error: { message: "email rate limit exceeded", status: 429 } });
+    await renderSignup("/signup");
+    await submitForm();
+    sendAgain();
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "We can't send another email right now. Please try again later.",
+    );
+    expect(screen.queryByText("Email sent!")).toBeNull();
+  });
+
+  it("clears the error once a retry is accepted", async () => {
+    resend.mockResolvedValueOnce({ data: {}, error: { message: "email rate limit exceeded", status: 429 } });
+    await renderSignup("/signup");
+    await submitForm();
+    sendAgain();
+    await screen.findByRole("alert");
+    sendAgain();
+
+    expect(await screen.findByText("Email sent!")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
