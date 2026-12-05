@@ -45,3 +45,4 @@
 - 2026-12-04 — main protected by a ruleset: PR required (0 approvals, merge commits only), checks web + edge-function required (GitHub Actions only), no force pushes or deletion, no bypass; squash/rebase off, head branches auto-deleted. Push protection on.
 - 2026-12-05 — Step 9d: auth emails go through Resend custom SMTP as AdOptimize <noreply@odako.dev> (Resend chosen over Brevo: simpler setup, already sending to US processors); region eu-west-1 (data stored in the US), tracking off, DNS additions only; templates pasted in the dashboard, copies in docs/email-templates/.
 - 2026-12-05 — Supabase email rate limit set to 4/hour (custom SMTP default is 30) so abuse can't exhaust Resend's free 100/day.
+- 2026-12-05 — Step 9d follow-up: the signup resend button ("Send it again") shows Supabase errors, with a try-again-later message on rate limits; /privacy takes its legal basis and retention for emails people send us from odako.dev/privacy so both policies agree.
