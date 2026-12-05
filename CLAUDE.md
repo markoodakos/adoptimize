@@ -11,7 +11,8 @@ Production: https://adoptimize.odako.dev
 ## Stack
 Vite + React 18 + TypeScript, Tailwind + shadcn/ui, Recharts, React Router,
 Supabase (Auth, Postgres, Edge Functions on Deno), OpenAI (`gpt-6-luna`),
-Stripe test mode (`npm:stripe@23.2.0`, API `2026-11-18.endive`), hosted on Vercel.
+Stripe test mode (`npm:stripe@23.2.0`, API `2026-11-18.endive`), Resend (custom SMTP for
+Supabase Auth emails; template copies in `docs/email-templates/`), hosted on Vercel.
 
 ## Commands
 ```
@@ -40,6 +41,7 @@ part of the normal checks.
 
 ## Rules
 - npm only. No bun, yarn or pnpm; keep `package-lock.json` as the only lockfile.
+- Never run `supabase config push`.
 - Work on a branch. Never commit, push or merge without the owner's go-ahead.
 - Don't touch `supabase/functions`, `supabase/migrations`, auth settings, RLS or `.env`
   files unless the task explicitly says so.
