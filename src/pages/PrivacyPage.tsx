@@ -106,6 +106,11 @@ const PrivacyPage = () => {
               — performance of a contract (Art. 6(1)(b) GDPR).
             </li>
             <li>
+              <strong>To answer you when you email us</strong> — taking steps at your request before
+              entering into a contract (Art. 6(1)(b) GDPR) and our legitimate interest in responding
+              to inquiries (Art. 6(1)(f) GDPR).
+            </li>
+            <li>
               <strong>To keep the service secure and limit usage costs</strong> (rate limits,
               request logs) — our legitimate interest in running a safe, affordable service (Art.
               6(1)(f) GDPR).
@@ -183,6 +188,10 @@ const PrivacyPage = () => {
               logs for 30 days on the plan we use, and backups for a further short period. If an
               email to you permanently bounces or is reported as spam, Resend keeps your address on
               a block list until it is removed.
+            </li>
+            <li>
+              Emails you send us: kept only for as long as necessary to respond to and follow up on
+              your message, unless the law requires us to keep them longer.
             </li>
             <li>
               Stripe may keep records about a deleted customer where its own legal duties require

@@ -81,6 +81,16 @@ describe("PrivacyPage", () => {
     expect(text).toContain("Hosting, sign-in and email delivery logs are not part of your account");
   });
 
+  it("gives the legal basis and retention for emails people send us", async () => {
+    await renderPage();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("To answer you when you email us");
+    expect(text).toContain("taking steps at your request before entering into a contract (Art. 6(1)(b) GDPR)");
+    expect(text).toContain("our legitimate interest in responding to inquiries (Art. 6(1)(f) GDPR)");
+    expect(text).toContain("Emails you send us: kept only for as long as necessary to respond to and follow up on");
+    expect(text).toContain("unless the law requires us to keep them longer.");
+  });
+
   it("scrolls to the top on mount", async () => {
     await renderPage();
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
