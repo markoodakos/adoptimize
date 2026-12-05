@@ -36,11 +36,23 @@ describe("ForgotPasswordPage", () => {
   });
 
   it("stays on the form and shows the error when the request fails", async () => {
-    resetPasswordForEmail.mockResolvedValue({ data: null, error: { message: "email rate limit exceeded", status: 429 } });
+    resetPasswordForEmail.mockResolvedValue({ data: null, error: { message: "Error sending recovery email", status: 500 } });
     submitForm();
 
-    expect(await screen.findByText("email rate limit exceeded")).toBeTruthy();
+    expect(await screen.findByText("Error sending recovery email")).toBeTruthy();
     expect(screen.queryByText("Check your email")).toBeNull();
     expect(screen.getByRole("button", { name: "Send reset link" })).toBeTruthy();
+  });
+
+  it("says to try again later when the request is rate limited", async () => {
+    resetPasswordForEmail.mockResolvedValue({
+      data: null,
+      error: { message: "email rate limit exceeded", status: 429, code: "over_email_send_rate_limit" },
+    });
+    submitForm();
+
+    expect(await screen.findByText("We can't send another email right now. Please try again later.")).toBeTruthy();
+    expect(screen.queryByText("email rate limit exceeded")).toBeNull();
+    expect(screen.queryByText("Check your email")).toBeNull();
   });
 });

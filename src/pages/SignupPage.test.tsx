@@ -160,6 +160,34 @@ describe("SignupPage email confirmation return", () => {
   });
 });
 
+describe("SignupPage create account errors", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getSession.mockResolvedValue(noSession);
+  });
+
+  const createAccount = async (error: { message: string; status: number; code: string }) => {
+    signUp.mockResolvedValue({ data: { user: null, session: null }, error });
+    await renderSignup("/signup");
+    fireEvent.change(screen.getByPlaceholderText("you@agency.com"), { target: { value: "pat@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+  };
+
+  it("says to try again later when sign-up is rate limited, and stays on the form", async () => {
+    await createAccount({ message: "email rate limit exceeded", status: 429, code: "over_email_send_rate_limit" });
+
+    expect(await screen.findByText("We can't send another email right now. Please try again later.")).toBeTruthy();
+    expect(screen.queryByText("email rate limit exceeded")).toBeNull();
+    expect(screen.queryByText("Check your email!")).toBeNull();
+  });
+
+  it("shows other sign-up errors unchanged", async () => {
+    await createAccount({ message: "User already registered", status: 422, code: "user_already_exists" });
+
+    expect(await screen.findByText("User already registered")).toBeTruthy();
+  });
+});
+
 describe("SignupPage resend", () => {
   beforeEach(() => {
     vi.clearAllMocks();

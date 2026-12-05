@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { Eye, EyeOff, Mail } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { authErrorMessage } from "@/lib/authErrors";
 import { emailConfirmRedirect, safeNext, saveOAuthReturn, signInPath } from "@/lib/returnTo";
 
 const getStrength = (pwd: string) => {
@@ -94,7 +95,7 @@ const SignupPage = () => {
       },
     });
     if (error) {
-      setError(error.message);
+      setError(authErrorMessage(error));
     } else {
       setSubmittedEmail(email);
       setSubmitted(true);
@@ -126,11 +127,7 @@ const SignupPage = () => {
     });
     setResendLoading(false);
     if (error) {
-      setResendError(
-        error.status === 429
-          ? "We can't send another email right now. Please try again later."
-          : error.message,
-      );
+      setResendError(authErrorMessage(error));
     } else {
       setResendSent(true);
     }

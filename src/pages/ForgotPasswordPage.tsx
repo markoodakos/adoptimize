@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { authErrorMessage } from "@/lib/authErrors";
 import { CheckCircle } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
 
@@ -18,7 +19,7 @@ const ForgotPasswordPage = () => {
       redirectTo: window.location.origin + "/reset-password",
     });
     if (error) {
-      setError(error.message);
+      setError(authErrorMessage(error));
     } else {
       setSent(true);
     }
