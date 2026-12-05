@@ -144,10 +144,13 @@ const SignupPage = () => {
               Please check your inbox and click the link to activate your account.
             </p>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Didn&apos;t receive the email? Check your spam folder or{" "}
+          <div className="flex flex-col items-center gap-2">
+            <p className="text-sm text-muted-foreground max-w-[360px]">
+              Didn&apos;t get it? It comes from noreply@odako.dev. Check your spam folder, or send
+              it again.
+            </p>
             {resendSent ? (
-              <span className="font-medium text-foreground">Email sent!</span>
+              <span className="text-sm font-medium text-foreground">Email sent!</span>
             ) : (
               <button
                 onClick={handleResend}
@@ -157,7 +160,7 @@ const SignupPage = () => {
                 {resendLoading ? "Sending..." : "Resend email"}
               </button>
             )}
-          </p>
+          </div>
           <Link
             to="/login"
             className="mt-2 text-sm text-muted-foreground hover:text-foreground transition-colors"

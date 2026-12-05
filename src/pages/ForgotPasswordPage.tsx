@@ -34,7 +34,10 @@ const ForgotPasswordPage = () => {
           <p className="text-sm text-muted-foreground mb-1">
             We sent a password reset link to:
           </p>
-          <p className="text-sm font-medium text-foreground mb-6">{email}</p>
+          <p className="text-sm font-medium text-foreground mb-3">{email}</p>
+          <p className="text-sm text-muted-foreground text-center max-w-[360px] mb-6">
+            It comes from noreply@odako.dev. Check your spam folder if you don&apos;t see it.
+          </p>
           <Link
             to="/login"
             className="text-sm text-primary font-medium hover:underline"
