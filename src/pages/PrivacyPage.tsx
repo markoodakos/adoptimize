@@ -26,7 +26,7 @@ const PrivacyPage = () => {
           ].join(" ")}
         >
           <h1>Privacy Policy</h1>
-          <p className="text-sm text-white/45">Last updated: 30 November 2026</p>
+          <p className="text-sm text-white/45">Last updated: 5 December 2026</p>
 
           <p>
             AdOptimize is a portfolio demo of an ad-optimization app. This page explains what
@@ -99,8 +99,16 @@ const PrivacyPage = () => {
           <h2>3. Why we use it and on what legal basis</h2>
           <ul>
             <li>
-              <strong>To provide your account, the AI analysis and test billing</strong> —
-              performance of a contract (Art. 6(1)(b) GDPR).
+              <strong>
+                To provide your account (including sign-up confirmation and password-reset emails),
+                the AI analysis and test billing
+              </strong>{" "}
+              — performance of a contract (Art. 6(1)(b) GDPR).
+            </li>
+            <li>
+              <strong>To answer you when you email us</strong> — taking steps at your request before
+              entering into a contract (Art. 6(1)(b) GDPR) and our legitimate interest in responding
+              to inquiries (Art. 6(1)(f) GDPR).
             </li>
             <li>
               <strong>To keep the service secure and limit usage costs</strong> (rate limits,
@@ -119,6 +127,21 @@ const PrivacyPage = () => {
             <li>
               <strong>Supabase</strong> — sign-in and database. Data is stored in Frankfurt,
               Germany.
+            </li>
+            <li>
+              <strong>Resend</strong> (Plus Five Five, Inc., USA) — only for sign-up confirmation
+              and password-reset emails. It receives your email address and the content of those
+              emails, including the confirmation or reset link, and records whether they were
+              delivered. We don&apos;t track whether you open them or click the link. For some
+              purposes, such as preventing abuse and meeting its own legal duties, Resend acts as an
+              independent controller of data about these emails (such as sender, recipient and
+              activity logs) under its own privacy policy.
+            </li>
+            <li>
+              <strong>Spacemail</strong> (Spaceship, Inc., USA) — only if you email us. It hosts the
+              mailbox for our contact address, so it receives and stores your email address, your
+              message and our correspondence with you. Spaceship says it processes data on servers
+              in the United States.
             </li>
             <li>
               <strong>Vercel</strong> — hosting of the website and request logs.
@@ -143,10 +166,11 @@ const PrivacyPage = () => {
 
           <h2>5. Transfers outside the EU</h2>
           <p>
-            Our database is in the EU. Vercel, OpenAI, Google and Stripe are US companies or part of
-            US groups, so some data may be processed in the United States. These transfers rely on a European Commission
-            adequacy decision (such as the EU–US Data Privacy Framework) or on the
-            Commission&apos;s Standard Contractual Clauses.
+            Our database is in the EU. Vercel, OpenAI, Google, Stripe, Resend and Spaceship
+            (Spacemail) are US companies or part of US groups, so some data may be processed in the
+            United States. Resend stores its email records there. These transfers rely on a
+            European Commission adequacy decision (such as the EU–US Data Privacy Framework) or on
+            the Commission&apos;s Standard Contractual Clauses.
           </p>
 
           <h2>6. How long we keep it</h2>
@@ -158,6 +182,17 @@ const PrivacyPage = () => {
             <li>
               Hosting and sign-in logs: kept for a short period by Vercel and Supabase under their
               own retention rules.
+            </li>
+            <li>
+              Sign-up confirmation and password-reset emails: Resend keeps them and their delivery
+              logs for 30 days on the plan we use, and backups for a further short period. If an
+              email to you permanently bounces or is reported as spam, Resend keeps your address on
+              a block list until it is removed.
+            </li>
+            <li>
+              Emails you send us: kept only for as long as necessary to respond to and follow up on
+              your message, unless the law requires us to keep them longer. Spacemail&apos;s backups
+              may keep copies for up to 4 more weeks.
             </li>
             <li>
               Stripe may keep records about a deleted customer where its own legal duties require
@@ -196,10 +231,10 @@ const PrivacyPage = () => {
             To delete your account, sign in and open Settings → Danger Zone → Delete account. This
             immediately and permanently deletes your account, your profile, your AI usage counts and
             your billing records from our database, and deletes your Stripe customer record, which
-            cancels any test subscription straight away. It can&apos;t be undone. Hosting and sign-in logs are not part of
-            your account; they expire under the providers&apos; own retention rules (section 6). If
-            you used &quot;Continue with Google&quot;, you can also remove AdOptimize&apos;s access
-            in your Google Account settings.
+            cancels any test subscription straight away. It can&apos;t be undone. Hosting, sign-in and
+            email delivery logs are not part of your account; they expire under the providers&apos;
+            own retention rules (section 6). If you used &quot;Continue with Google&quot;, you can
+            also remove AdOptimize&apos;s access in your Google Account settings.
           </p>
           <p>
             For any other request, or if you can&apos;t sign in, email <Email />; we answer within

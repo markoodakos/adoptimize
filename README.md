@@ -99,6 +99,7 @@ actionable recommendations for every ad account.
 | OpenAI GPT-6 Luna | Ad analysis engine |
 | OpenAI Chat Completions API | AI recommendations |
 | Stripe (test mode) | Hosted Checkout, Customer Portal, webhooks |
+| Resend (custom SMTP) | Sign-up confirmation and password-reset emails |
 
 ### Deployment
 | Technology | Purpose |
@@ -166,7 +167,7 @@ adoptimize/
 │   ├── migrations/       # Usage limits, account deletion, billing tables
 │   └── tests/            # Usage-limit SQL and concurrency checks
 ├── public/               # Favicons and screenshots
-└── docs/                 # DECISIONS.md
+└── docs/                 # DECISIONS.md, email-templates/
 ```
 
 ---
@@ -315,6 +316,8 @@ Back from Stripe Checkout
 - The frontend is hosted on Vercel at adoptimize.odako.dev.
 - Dashboard, campaigns, analytics and notification figures are demo data.
 - Billing is real Stripe in test mode only: no real charges, and plans unlock nothing.
+- Supabase Auth sends sign-up confirmation and password-reset emails through Resend as
+  `AdOptimize <noreply@odako.dev>`; template copies are in `docs/email-templates/`.
 - Auth is real (Supabase). AI analysis is real (OpenAI `gpt-6-luna` via the
   `analyze-ad-account` edge function) and rate limited; the metrics sent for analysis
   are the demo account's numbers, or the visitor's edits of them. Edits live only in
