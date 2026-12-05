@@ -191,7 +191,8 @@ const PrivacyPage = () => {
             </li>
             <li>
               Emails you send us: kept only for as long as necessary to respond to and follow up on
-              your message, unless the law requires us to keep them longer.
+              your message, unless the law requires us to keep them longer. Spacemail&apos;s backups
+              may keep copies for up to 4 more weeks.
             </li>
             <li>
               Stripe may keep records about a deleted customer where its own legal duties require

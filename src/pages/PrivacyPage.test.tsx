@@ -89,6 +89,7 @@ describe("PrivacyPage", () => {
     expect(text).toContain("our legitimate interest in responding to inquiries (Art. 6(1)(f) GDPR)");
     expect(text).toContain("Emails you send us: kept only for as long as necessary to respond to and follow up on");
     expect(text).toContain("unless the law requires us to keep them longer.");
+    expect(text).toContain("Spacemail's backups may keep copies for up to 4 more weeks.");
   });
 
   it("scrolls to the top on mount", async () => {
