@@ -40,7 +40,7 @@ describe("PrivacyPage", () => {
   it("has the title, the date and the 12 numbered sections", async () => {
     await renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeTruthy();
-    expect(screen.getByText("Last updated: 30 November 2026")).toBeTruthy();
+    expect(screen.getByText("Last updated: 5 December 2026")).toBeTruthy();
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(headings).toHaveLength(12);
     expect(headings[0]).toBe("1. Who runs AdOptimize");
@@ -64,10 +64,21 @@ describe("PrivacyPage", () => {
     expect(text).toContain("Stripe test mode only");
     expect(text).toContain("Stripe (Stripe Payments Europe, Limited, Ireland)");
     expect(text).toContain("From us it receives only an internal user ID");
-    expect(text).toContain("Vercel, OpenAI, Google and Stripe");
+    expect(text).toContain("Vercel, OpenAI, Google, Stripe, Resend and Spaceship (Spacemail)");
     expect(text).toContain("Account data, usage counts and billing records");
     expect(text).toContain("AdOptimize's pages load no Stripe scripts.");
     expect(text).toContain("deletes your Stripe customer record");
+  });
+
+  it("names Resend for account emails and Spacemail for the contact mailbox", async () => {
+    await renderPage();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("including sign-up confirmation and password-reset emails");
+    expect(text).toContain("Resend (Plus Five Five, Inc., USA) — only for sign-up confirmation and password-reset emails.");
+    expect(text).toContain("We don't track whether you open them or click the link.");
+    expect(text).toContain("Spacemail (Spaceship, Inc., USA) — only if you email us.");
+    expect(text).toContain("Resend keeps them and their delivery logs for 30 days");
+    expect(text).toContain("Hosting, sign-in and email delivery logs are not part of your account");
   });
 
   it("scrolls to the top on mount", async () => {
