@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { Eye, EyeOff, Mail } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { authErrorMessage } from "@/lib/authErrors";
 import { emailConfirmRedirect, safeNext, saveOAuthReturn, signInPath } from "@/lib/returnTo";
 
 const getStrength = (pwd: string) => {
@@ -57,6 +58,7 @@ const SignupPage = () => {
   const [submittedEmail, setSubmittedEmail] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
   const [resendSent, setResendSent] = useState(false);
+  const [resendError, setResendError] = useState<string | null>(null);
 
   // Confirming in another tab of this browser signs this tab in as well
   // (supabase-js broadcasts SIGNED_IN, and re-checks storage when the tab is
@@ -93,7 +95,7 @@ const SignupPage = () => {
       },
     });
     if (error) {
-      setError(error.message);
+      setError(authErrorMessage(error));
     } else {
       setSubmittedEmail(email);
       setSubmitted(true);
@@ -117,13 +119,18 @@ const SignupPage = () => {
 
   const handleResend = async () => {
     setResendLoading(true);
-    await supabase.auth.resend({
+    setResendError(null);
+    const { error } = await supabase.auth.resend({
       type: "signup",
       email: submittedEmail,
       options: { emailRedirectTo: emailConfirmRedirect(next) },
     });
     setResendLoading(false);
-    setResendSent(true);
+    if (error) {
+      setResendError(authErrorMessage(error));
+    } else {
+      setResendSent(true);
+    }
   };
 
   return (
@@ -144,20 +151,28 @@ const SignupPage = () => {
               Please check your inbox and click the link to activate your account.
             </p>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Didn&apos;t receive the email? Check your spam folder or{" "}
+          <div className="flex flex-col items-center gap-2">
+            <p className="text-sm text-muted-foreground max-w-[360px]">
+              Didn&apos;t get it? It comes from noreply@odako.dev. Check your spam folder, or send
+              it again.
+            </p>
             {resendSent ? (
-              <span className="font-medium text-foreground">Email sent!</span>
+              <span className="text-sm font-medium text-foreground">Email sent!</span>
             ) : (
               <button
                 onClick={handleResend}
                 disabled={resendLoading}
                 className="text-sm text-primary underline cursor-pointer disabled:opacity-50"
               >
-                {resendLoading ? "Sending..." : "Resend email"}
+                {resendLoading ? "Sending..." : "Send it again"}
               </button>
             )}
-          </p>
+            {resendError && (
+              <p role="alert" className="text-sm text-destructive max-w-[360px]">
+                {resendError}
+              </p>
+            )}
+          </div>
           <Link
             to="/login"
             className="mt-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
