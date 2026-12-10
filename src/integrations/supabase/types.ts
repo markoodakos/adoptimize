@@ -26,6 +26,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_token?: string | null
           account_id?: string | null
@@ -70,6 +71,7 @@ export type Database = {
           summary: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ad_account_id: string
           created_at?: string | null
@@ -114,6 +116,7 @@ export type Database = {
           attempt_count: number
           usage_date: string
         }
+        ComputedFields: never
         Insert: {
           attempt_count?: number
           usage_date: string
@@ -129,6 +132,7 @@ export type Database = {
           last_reserved_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           last_reserved_at?: string | null
           user_id: string
@@ -145,6 +149,7 @@ export type Database = {
           usage_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempt_count?: number
           usage_date: string
@@ -163,6 +168,7 @@ export type Database = {
           stripe_customer_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           stripe_customer_id: string
@@ -188,6 +194,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at?: string | null
           cancel_at_period_end?: boolean
@@ -232,6 +239,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ad_account_id: string
           budget?: number | null
@@ -292,6 +300,7 @@ export type Database = {
           id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string | null

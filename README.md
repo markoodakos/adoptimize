@@ -178,8 +178,10 @@ Only what the code uses:
 ```
 auth.users                      -- Supabase Auth (email/password, Google OAuth)
 
-profiles                        -- read by the app (useAuth)
-  id, email, full_name, avatar_url, created_at, updated_at
+profiles                        -- read by the app (useAuth); a sign-up trigger
+  id, email, full_name,         -- creates the row; users may update only
+  avatar_url, created_at,       -- full_name and avatar_url (column grant)
+  updated_at
 
 analyze_usage_user_daily        -- AI analysis usage limits, written only through
 analyze_usage_global_daily      -- the reserve_analyze_attempt() function that the
